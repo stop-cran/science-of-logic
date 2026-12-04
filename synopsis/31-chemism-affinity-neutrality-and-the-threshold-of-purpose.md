@@ -60,7 +60,7 @@ The achievement is consequential. What the initial chemical relation took for gr
 
 ## V. Positing the Presupposition
 
-The third movement begins from that last discrepancy. The elementary object stands as simply self-related, yet its inner determinateness is an impulse to differentiate itself, establish tension, and enter a relation in which that determinateness can acquire reality. The process thus returns to the opposed objects and their neutralization, but no longer with precisely the same logical standing (*SL* §1589).
+The third movement begins from that last discrepancy. The elementary object stands as simply self-related, yet its inner determinateness is an urge to differentiate itself, establish tension, and enter a relation in which that determinateness can acquire reality. The process thus returns to the opposed objects and their neutralization, but no longer with precisely the same logical standing (*SL* §1589).
 
 **What was presupposed at the beginning is now posited through the movement.** This is not the assertion that every material condition has been manufactured from nothing. It is the development of the determination that made the process possible: rather than receiving its difference as an unexplained given, the object differentiates itself so as to establish the relation its realization requires.
 

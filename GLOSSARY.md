@@ -233,9 +233,10 @@ turns on substance exercising *power* over its accidents without *Kraft*.
 | *Reproduktion* | reproduction | §33 |
 | *Bedürfnis* | need | §33 |
 | *Schmerz* | pain | §33 |
-| *Trieb* | urge | §33 |
+| *Trieb* | urge | §09–§12, §31, §33 |
 | *Assimilation* | assimilation | §33 |
 | *Gattung* | genus | §33 |
+| *Gattungsprozess* | genus process | §09, §32, §33 |
 
 **End** and **purpose** render the same *Zweck*: "end" here is a determining
 purpose, not merely the last event in a sequence. **Resolve** renders *Entschluss*
