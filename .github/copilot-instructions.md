@@ -222,6 +222,17 @@ Source checking is governed by [Verifying a quotation](#verifying-a-quotation).
   when introducing a new one, add a row in the same commit. If the corpus and the glossary
   disagree, that is a defect: fix one of them, never leave both. Its Russian mirror is
   `ГЛОССАРИЙ.md`; keep the two parallel as with the READMEs.
+- **Default to the established term.** Our prose prefers Hegel's term as the standard English
+  editions render it — Miller for the *Science of Logic*, Wallace for the *Encyclopaedia* — so
+  that a reader can move between the synopsis and the text without relearning. A word the corpus
+  has already settled stays, so that one installment reads like the next; where it differs from
+  the edition, `GLOSSARY.md` names the edition's word (the departures from Miller are listed under
+  "Where Miller's word is not ours", e.g. *Concept* for "Notion"). A new departure, whether from
+  the edition or from a settled word, needs a stated reason, such as a misleading connotation, a
+  collision with another term of the corpus, or inconsistency within the edition; record it with
+  that reason in `GLOSSARY.md`. Where Hegel states a point in his own words, prefer quoting them
+  to a coined paraphrase, and mark our reconstruction as ours. The Russian mirror applies the same
+  rule to its canonical editions.
 
 ## Environment and tooling (Windows / PowerShell 5.1)
 
