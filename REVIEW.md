@@ -57,6 +57,30 @@ adequacy for that further task. Neither polemical severity nor later scientific 
 this distinction. Do not collapse validity under assumptions, adequacy of proof, and derivation of
 the assumptions into one question.
 
+**Identify a category by its role, not by a shared word or implementation shape.** First state
+the determination or inference the passage actually claims. Ordinary "understanding", Russian
+«основание», a document's lifecycle, or a branch in code does not by itself assert a logical
+category; nor does every code extraction instantiate Hegel's analogy. To report a category or
+translation error, show the distinction lost or the unsupported inference invited in context.
+A possible lexical echo alone is not enough. This does not relax the glossary for genuinely
+technical uses.
+
+**Test a stipulated example at its stated scope.** Distinguish a failed consequence under its
+assumptions from a further requirement worth investigating in an actual application. Do not
+require a toy model to implement every production obligation, or exempt it from correctness
+within its assumptions. If the missing step is a practical demonstration, identify the assumption,
+one concrete observation that would defeat it, and what must be reconsidered. Mark invented
+cases as hypothetical. A mismatch alone establishes neither which behaviour is correct nor a
+unique remedy.
+
+**Grounding, 2026-12-06 — add/clarify:** the
+[extraction-essay revision](essays/2026-04-28-extracting-the-concept.md) (EN `80927dd`, RU `e1da3e6`)
+kept legitimate parameters and branches, separated shared rules from caller-specific obligations,
+and made a rounding counterexample revise the proposed boundary. Its review also produced
+unsupported category diagnoses from ordinary Russian words and demands for production tax
+details outside the stipulated case. These checks make claim-scope discipline operational;
+they do not turn the essay's illustrative contract into a rule for other domains.
+
 **The categorial guardrail is not scientific immunity.** It limits what a logical category establishes
 about a concrete scientific object; it does not license redescribing Hegel's own physical argument as
 exclusively logical. Reconstruct the concrete claim and its premises, test the proposed application,
@@ -930,7 +954,11 @@ Severity tracks **what the reader loses**, not how formal the defect is.
 ## Review output format
 
 1. **Verdict** — publishable? any blockers?
-2. **Verified ✓** — the gates and spot-checks you actually ran.
+2. **Verified ✓** — the reviewed revision (commit or file hashes for uncommitted work), full-file
+   or changed-span scope, and checks actually run. Label a bounded recheck as such, not as a fresh
+   full-file pass; identify who rechecked any edits made after the main panel.
 3. **Findings** — grouped by severity, each marked *fix* or *hold (rationale)*.
+   Preserve the original finding and the reason for a retraction or severity change. Distinguish
+   raw reviewer counts from deduplicated, adjudicated findings.
 4. **Questions** — design/judgment calls for the author.
 5. **Handoff** — the author applies the agreed fixes; offer to re-review the next iteration.
