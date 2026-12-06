@@ -426,6 +426,21 @@ a disclaimer** has a corollary: when disclaimers have already accumulated, conso
 that carries every limit rather than adding a fourth. The same edit dropped a categorical negative
 about Hegel for which no warrant could be found; an unsourced denial is a claim like any other.
 
+**Withdrawing a claim withdraws its rebuttal.** The revision that grounded the script-and-concept
+essay in §09, §13 and §29 (`61e795d`, 2026-10-05) cut the May text's ladder of categories, its
+"bites first" ordering and its "necessary first stage", and wrote in their place several sentences
+denying them — "not a chemical rung to complete a ladder", "not a deduction that these invariants
+always decay first", "not a necessary route for every project". A reader meeting the essay fresh
+sees answers to an argument that is no longer there, which reads as a review response left inside
+the essay. The ordinary installment panel did not have essays in scope (see "The panel cannot see
+`essays/`…" below), so its reviews could not catch this pairing. **When a claim is withdrawn, grep
+the file for its words and for the negations aimed at it, and recast each rebuttal as a positive
+statement of what the text now claims.** Keep a denial only where a live claim still invites the
+misreading it blocks, and then once, where it can carry the limit. This completes the rule to
+prefer cutting a universal to adding a disclaimer: the cut is unfinished until the disclaimers
+written against the universal go too, and the test of a load-bearing hedge is whether its target is
+still in the text.
+
 **A correction ripples to whoever cites the corrected claim, not only to whoever quotes the corrected
 words.** §27 established that fixed determinations are not the Understanding's fault but reason's
 failure to go on, and §03 was amended to say so. §04 still credited §03 with "the characteristic
