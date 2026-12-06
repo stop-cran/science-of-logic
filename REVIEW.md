@@ -459,11 +459,17 @@ sees answers to an argument that is no longer there, which reads as a review res
 the essay. The ordinary installment panel did not have essays in scope (see "The panel cannot see
 `essays/`…" below), so its reviews could not catch this pairing. **When a claim is withdrawn, grep
 the file for its words and for the negations aimed at it, and recast each rebuttal as a positive
-statement of what the text now claims.** Keep a denial only where a live claim still invites the
+statement of what the text now claims.** Keep a denial only where a live claim or stated question invites the
 misreading it blocks, and then once, where it can carry the limit. This completes the rule to
 prefer cutting a universal to adding a disclaimer: the cut is unfinished until the disclaimers
 written against the universal go too, and the test of a load-bearing hedge is whether its target is
 still in the text.
+
+**Withdrawing an endorsement need not withdraw the question.** A reader's question may still
+motivate the piece after the essay withdraws an earlier answer. Preserve or restore the attributed
+question, without endorsing its premise or inventing its wording. The 2026-12-06 review of
+[The Layer and the Clock](essays/2026-06-28-the-layer-and-the-clock.md) recovered the originating
+question from the archive: omitting it had obscured why the essay kept answering it.
 
 **A correction ripples to whoever cites the corrected claim, not only to whoever quotes the corrected
 words.** §27 established that fixed determinations are not the Understanding's fault but reason's
