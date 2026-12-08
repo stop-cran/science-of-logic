@@ -1,8 +1,8 @@
 # Review checklist & critique loop — *science-of-logic*
 
 Operational companion to `.github/copilot-instructions.md`. **Single source of truth** for two
-roles: the **author** self-checking *before submitting*, and the **`synopsis-reviewer-claude`** +
-**`synopsis-reviewer-gpt`** agents (a two-vendor review pair).
+roles: the **author** self-checking *before submitting*, and the **`synopsis-reviewer-gpt`**,
+**`synopsis-reviewer-claude`**, and **`synopsis-reviewer-gemini`** agents (a three-vendor panel).
 Run it every round.
 
 ## Attribution and critique
@@ -139,8 +139,8 @@ the residual consensus-as-proof rule below and an example that named, but did no
 ## The critique loop
 
 1. **Author** drafts/edits an installment, runs the mechanical checker, submits.
-2. **Reviewer** — ideally a *different model*; cross-model rounds reliably catch what a single
-   model misses — critiques against this file.
+2. **Independent panel** — GPT 6.2 Astra, Claude Opus 5.5, and Gemini 4 Neon — critiques
+   the same frozen revision against this file before seeing competing verdicts.
 3. **Author** applies genuine fixes *with judgment*, **holds** the rest *with explicit rationale*,
    propagates any canon change to earlier installments, re-runs the checker, and **verifies**.
 4. Repeat until a round is **clean**: no Blocker / High / Medium findings and all mechanical
@@ -152,7 +152,7 @@ Never batch ahead of the author's authorization.
 
 **Additions to settled prose restart the loop.** A late insertion into an installment that has
 already gone clean — a gloss, a citation, a paragraph written to answer one of the author's
-questions — is **presumptively broken** and must go through the reviewer pair before it lands.
+questions — is **presumptively broken** and must go through the review panel before it lands.
 This is the most reliable defect source the project has: of four additions drafted for §25 in a
 single round, one was cut outright and three were substantially rewritten over two further
 rounds, and every §25 defect found after the installment first went clean had entered this way.
@@ -173,39 +173,62 @@ answer; if it is there, the whole remedy is one clause pointing at it. Check too
 is not smuggling in a coinage where the settled text already has a bolded term for the same thing —
 a term with exactly one corpus occurrence, and that one your own, is the tell.
 
-**Rotate reviewer models across rounds.** Use at least two *different vendors* (e.g. Claude + GPT +
-Gemini) over a piece's review life. Observed division of labour: a **cross-model** pass catches canon
-and grammar errors a same-model pass tends to *rationalize away*; a **same-model regression** pass
-catches consistency drift introduced by the previous round's own edits. Run reviewers at high/xhigh
-reasoning with long context (the full installment + every cross-referenced sibling + both READMEs at
-once — that is what surfaces retrofit ripples). Enforce routing operationally where the interface
-supports it (e.g. Copilot CLI `/subagents` and `/model`); otherwise treat rotation as a manual discipline.
+**Default to three independent reviewers.** Run `synopsis-reviewer-gpt` (**GPT 6.2 Astra**),
+`synopsis-reviewer-claude` (**Claude Opus 5.5**), and `synopsis-reviewer-gemini` (**Gemini 4 Neon**)
+on identical whole-file briefs and frozen inputs. Gemini is a standing panel member, not only a
+tie-breaker. Each reviewer records its own findings before seeing competing reports or the
+coordinator's adjudication. Version changes are named by commit or file hash; do not silently
+compare findings on different drafts.
 
-**At least one reviewer ≠ author model.** On a first-review breadth pass, at least one reviewer must
-differ from the model the installment was *drafted* with; a same-vendor reviewer still earns its keep
-as a **regression / supplemental** pass (it catches drift the previous round's own edits introduced).
-The committed Claude + GPT pair guarantees this for any GPT-, Claude-, or Gemini-authored draft:
-whichever vendor the author used, at least one of the two reviewers differs. Routing is the **single
-source of truth** in `.github/copilot/settings.json` under `subagents.agents.<name>` —
-`synopsis-reviewer-claude` (Claude Opus 5.5) and `synopsis-reviewer-gpt` (GPT-6 Astra), both at `xhigh` +
-`long_context`. They divide labour — Claude tends to catch structure, canon propagation, and regression
-drift; GPT tends to catch idiom and precision/quality — so run **both** on first review (a parallel
-breadth pass), then a single-vendor **regression** pass after the author's edits, until the round is
-clean. Add a Gemini-pinned third agent for a tie-breaker / a guaranteed cross-model pass even when the
-author is on GPT or Claude.
+The CLI routing is in `.github/copilot/settings.json` under `subagents.agents.<name>`, at `xhigh`
+and `long_context`. For nested Copilot app sessions, explicitly select the corresponding model,
+reasoning effort and context tier at creation; the CLI routing file does not configure those
+sessions. Report unavailable models or settings rather than silently substituting. Prefer nested
+app sessions to hidden CLI processes for long-running review.
+
+**At least one reviewer ≠ author model.** Keep cross-model scrutiny and the same-model regression
+check, but do not assign a model a permanent philosophical or stylistic specialty on the evidence
+of a few rounds. After fixes, recheck affected findings and run a sequential integration pass over
+the amended text. Label bounded rechecks honestly; do not restart three fresh full reviews merely
+to pursue Low / Optional polish.
 
 Foundry-served external reviewers (for example DeepSeek or xAI, invoked through
 `synopsis-foundry-review`) are **supplemental fresh-vendor passes** and count toward vendor
 diversity; triage their findings under the same severity and clean-round stop rules. They do not
-replace the default Claude + GPT first-review breadth pair unless the author explicitly changes that
+replace the default GPT + Claude + Gemini first-review panel unless the author explicitly changes that
 round's routing.
+
+## Local review-value record
+
+After adjudication, keep a small round record in ignored `.review-observations/`, not in the
+published synopsis. For a bilingual round, keep one authoritative record in the English checkout
+and name that location in the Russian handoff. A read-only reviewer may save its own report in
+session artifacts; the coordinator owns the local record and never feeds it into a blind review.
+
+Record the reviewed hashes, language and scope, reviewer/session and actual model when known,
+original finding IDs and severities, source evidence, final disposition and rationale, and the
+specific edit or editorial decision produced. Separate **new accepted findings**, **independent
+confirmation of already-known issues**, **already-fixed findings**, **optional/declined proposals**,
+and **incorrect or unsupported findings**. Track report corrections and repair-induced regressions
+too. Preserve original reports alongside dated corrections; do not overwrite the evidence.
+
+Compare against the baseline recorded before the additional review, not a reconstructed claim
+of novelty. Count deduplicated outcomes, not raw objections or agreement. Record observed time or
+cost only when available; unknown is not zero. State limitations and whether fixes are merely
+accepted or actually applied and rechecked. One round is not a model ranking.
+
+**Grounding, §33 (2026-12-08).** The additional review found a useful English antecedent correction
+and Russian reading difficulties, while its capital-terminology findings overlapped prior work.
+Its own report needed a nonexistent quoted sentence withdrawn and quotation counts qualified.
+Quotation coverage must distinguish actual source quotations from titles and mention-quotes,
+name digital/OCR normalization, and never describe a transcription match as print collation.
 
 ## The reviewer panel — what to parallelize, and what not to
 
 Reviewers may be run in parallel, but **only the procedural layer may be split by facet.**
 The judgment layer must stay whole and must stay duplicated.
 
-**Two or more generalists on *identical* whole-file prompts.** This layer is load-bearing and is
+**The three generalists receive *identical* whole-file prompts.** This layer is load-bearing and is
 never faceted. Its value is not coverage but **adjudicable disagreement**: two reviewers given the
 same file and the same instructions, disagreeing about the same line, is the single most productive
 event in this project's history. The §22/§25 condition-totality reversal — the most consequential
@@ -214,8 +237,9 @@ other on a line that had already survived two Claude passes and two GPT passes. 
 overlap **by construction**, and overlap is the only place such disagreement can occur. Keep at
 least one generalist whose vendor differs from the author model.
 
-**Facet agents, run alongside.** These are for work where a checklist beats a disposition and
-where overlap genuinely adds nothing:
+**Procedural checks, not extra default reviewers.** The three generalists retain full scope.
+Use direct checks or existing tooling for the following work; add a separate facet agent only
+with the author's authorization, not as automatic expansion of the panel:
 
 - **Quotation verifier** — extract *every* quoted span, including fragments inside the abstract,
   and check each verbatim against the primary source. Exhaustive, not sampled. This exists because
@@ -239,9 +263,10 @@ one **sequential whole-file pass** on the amended text.
 
 **Migrate downward whenever possible.** The three facets above are procedural by design, which
 means each is a candidate for `tools/check-synopsis.js` and `tools/canon-denylist.json`. An agent
-that greps is an expensive grep. Every round, ask the corpus-lock auditor to propose denylist
-entries that would have caught its findings mechanically, and require it to verify each proposed
-pattern produces **zero matches against the already-settled files** before it is added.
+that greps is an expensive grep. Whenever a direct corpus-lock check or an authorized facet pass
+catches a recurring mechanical defect, consider a denylist entry and verify that the proposed
+pattern produces **zero matches against the already-settled files** before adding it. This does
+not require a separate corpus-lock agent in every round.
 
 ### The §27 round — the doctrine's first live confirmation, and one correction to it
 
@@ -559,8 +584,9 @@ a facet failed.
 headed "Second, to §25" whose backward link was in fact **§26** — was returned by the **style**
 facet, and missed by *both* dedicated fidelity facets, one of which had explicitly "verified" the
 attribution as correct. Facets of one model are correlated (one finding appeared in three of four
-facets from the same vendor), so **multiple facets are not a substitute for a second vendor**, and
-a non-fidelity facet must be kept in every round.
+facets from the same vendor), so **multiple facets are not a substitute for another vendor**.
+In an explicitly authorized facet round, retain non-fidelity scrutiny; in the default panel,
+all three generalists already carry that responsibility without an extra facet agent.
 
 **The dominant defect class is cross-sibling contradiction, not local error.** Every round-2
 finding had the same shape: a claim in the new installment contradicted by a sibling's committed
@@ -714,9 +740,10 @@ of leaving text alone deserves the same scepticism as one offered in support of 
 
 **A vendor that fails a facet is still worth launching.** One model failed the fidelity facet
 twice, and its generalist facet nevertheless produced the round's best find — the line-41
-self-contradiction, which all three facets of the other vendor read past. **Close the round when
-every facet is covered across the panel, not when every run succeeds**: pair models so that a
-model with a known-failing facet is always partnered with one that covers it.
+self-contradiction, which all three facets of the other vendor read past. **For an explicitly
+authorized facet round, require the requested scope to be covered across the panel, not every
+run to succeed**: pair models so that a failed facet leaves no evidence gap. This does not add
+facets to the default three-generalist panel.
 
 **Two failure signatures, distinguished.** A `*.failed.txt` of ~220 B with a timing shape like
 `807s / 1s / 1s` is an expired token: the first facet consumed the credential's life and the
@@ -797,12 +824,12 @@ would ever have ranked as urgent.
 - **Independent convergence is a priority signal, not a substitute for grounds.** When reviewers
   independently flag the *same span*, check it promptly against the relevant source or corpus and
   [Attribution and critique](#attribution-and-critique). Fix an established defect; hold an
-  unsupported or misconstrued finding with a reason, even if both reviewers agree. On §25 both
+  unsupported or misconstrued finding with a reason, even if multiple reviewers agree. On §25 both
   independently recommended cutting both edits, each catching a decisive defect the other missed;
   the checked defects, not the agreement alone, warranted the cuts.
 - **Adjudicate a reviewer split against the primary source or against the corpus — never by
   preferring a reviewer.**
-  When the pair disagrees about what Hegel (or a cited edition) actually says, go read it; one
+  When reviewers disagree about what Hegel (or a cited edition) actually says, go read it; one
   fetch usually settles it. When they disagree about **house style**, count the corpus: a §23
   emphasis split was decided by ten instances showing philosopher names bolded on first appearance
   and plain thereafter, which made one reviewer's stated premise simply false. Expect each reviewer

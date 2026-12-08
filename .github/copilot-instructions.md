@@ -26,9 +26,11 @@ severity rubric, and critique loop). A review is for **method, philosophy, attri
 readability** — the mechanical gates already prove structure, emphasis parity, references, and
 line counts, so don't spend a round re-deriving them, and don't report a finding whose whole
 content is a preferred synonym. Run the mechanical gate before submitting:
-`npx -y -p markdown-it@14 node tools/check-synopsis.js`. The `synopsis-reviewer-claude` and
-`synopsis-reviewer-gpt` custom agents in
-`.github/agents/` encode the review-only reviewer role (a two-vendor pair).
+`npx -y -p markdown-it@14 node tools/check-synopsis.js`. The `synopsis-reviewer-gpt`,
+`synopsis-reviewer-claude`, and `synopsis-reviewer-gemini` custom agents in `.github/agents/`
+form the default independent panel: **GPT 6.2 Astra, Claude Opus 5.5, and Gemini 4 Neon**.
+Use all three for the first breadth pass on the same frozen revision; use bounded rechecks
+after fixes. Routing and the local review-value record are specified in `REVIEW.md`.
 
 For authoring as well as review, apply [Attribution and critique](../REVIEW.md#attribution-and-critique).
 That is the canonical contract for textual fidelity, methodological reconstruction, and criticism;
@@ -42,7 +44,7 @@ rationale**. Principled, reasoned holds are preferred over blanket acceptance.
 
 **Additions to settled prose go back through review.** Anything inserted into an installment that
 has already gone clean — a gloss, a citation, a paragraph answering one of the author's questions —
-is presumptively broken until the reviewer pair has seen it. It is this project's single most
+is presumptively broken until the review panel has checked it in context. It is this project's single most
 reliable defect source, and the typical fault is a *collision* with settled text later in the same
 file rather than a false claim. Prefer cutting to patching. See `REVIEW.md`.
 
@@ -56,7 +58,7 @@ had already been run and applied. After any fix batch: **grep the whole file for
 batch deleted or reversed**, re-read each amended paragraph to its **last sentence**, then re-run the
 checker. See `REVIEW.md`.
 
-**Settle reviewer disagreements against the primary source.** When the pair splits on what Hegel or
+**Settle reviewer disagreements against the primary source.** When the panel splits on what Hegel or
 a cited edition says, read the text rather than picking a reviewer — each is usually half right.
 
 **Never assert an unverified universal negative.** "Hegel nowhere explains…", "Spinoza never

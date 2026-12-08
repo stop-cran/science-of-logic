@@ -2,8 +2,8 @@
 name: synopsis-foundry-review
 description: >-
     Get a cross-model review of an English synopsis installment from a chat model served
-    through Azure AI Foundry (e.g. grok-4.3, DeepSeek-V4-Pro) — vendors not available inside
-    the GitHub Copilot CLI. Use when the user wants a fresh-vendor `synopsis-reviewer-*`
+    through an Azure AI Foundry model endpoint outside the configured Copilot model
+    selection. Use when the user wants a fresh-vendor `synopsis-reviewer-*`
     critique, an extra cross-model round on a §NN installment, or to run/fix
     foundry-review/review.py. Review-only: it prints findings; it never edits the synopsis.
 user-invocable: true
@@ -13,9 +13,9 @@ user-invocable: true
 
 Reusable orchestrator in the **science-of-logic** repo (`foundry-review/`) that runs a
 Foundry-served chat model as a **`synopsis-reviewer-*` critic** over one installment. It
-exists to add review vendors the **GitHub Copilot CLI can't route to** — `grok-4.3` (xAI),
-`DeepSeek-V4-Pro`, etc. — so the two-vendor loop in `REVIEW.md` can be widened to three or
-four genuinely different models. The model is handed the project's governing docs
+exists to use Foundry-served model endpoints outside the **configured Copilot model selection** —
+for example a particular xAI or DeepSeek deployment — as explicitly requested supplements to the three-vendor panel in
+`REVIEW.md`, not automatic extra reviewers. The model is handed the project's governing docs
 (`REVIEW.md` + `.github/copilot-instructions.md`, plus `ГЛОССАРИЙ.md` in the Russian
 mirror) and a small,
 **review-corpus-sandboxed** toolset — `read_file`, `grep`, `list_dir`, `run_gate` — the same
@@ -121,7 +121,7 @@ Two further walls may sit behind that, in this order:
 - `UserError: Error occurred when subscribing to Marketplace … This subscription is internal
   or sandbox. Only $0.00 products or test products can be purchased.` This is terminal: on
   such a subscription **no Anthropic model can be deployed at any quota**. Fill the
-  second-vendor slot with an OpenAI-, xAI-, or DeepSeek-format model instead, and don't
+  supplemental external-vendor slot with an OpenAI-, xAI-, or DeepSeek-format model instead, and don't
   spend more time on quota.
 
 ## Prerequisites
@@ -181,11 +181,11 @@ runs, killed on a false "dead deployment" diagnosis, before it was found.
 | `style` | Hedge accretion, dead verbs, cliché, rhythm, register breaks, corpus voice |
 | `translation` | Russian mirror against its English original: doctrinal drift, dropped emphasis, the one-word-for-two trap, canon terminology, quotation handling. Requires `--source-file` |
 
-`generalist` is deliberately empty because `REVIEW.md` requires at least two reviewers on
+`generalist` is deliberately empty because `REVIEW.md` requires the three default reviewers on
 **byte-identical whole-file prompts**: the productive event is adjudicable disagreement
-between two reviewers who saw the same thing, and faceting destroys that by construction.
-Facets run *alongside* the generalist pair, never instead of it — a panel of four narrow
-specialists agrees about nothing and therefore settles nothing.
+between reviewers who saw the same thing, and faceting destroys that by construction.
+Only explicitly authorized supplemental facets run *alongside* the generalist panel, never
+instead of it; do not expand the three-reviewer default automatically.
 
 Two constraints are written into the briefs themselves and should not be relaxed at the
 call site. `readability` is told the dense register is not to be loosened, and that
@@ -234,8 +234,10 @@ A successful result contains the five ordered `REVIEW.md` sections (numbered or 
 and is saved as
 `foundry-review/out/25-…--DeepSeek-V4-Pro.md`. The author then triages findings and applies
 accepted fixes in a separate authoring session. Foundry reviews are supplemental external
-passes governed by `REVIEW.md`'s rotation and stop rules; they do not replace the default
-Claude + GPT first-review breadth pair.
+passes governed by `REVIEW.md`'s severity and stop rules; they do not replace the default
+GPT + Claude + Gemini first-review panel. To preserve independent evidence across runs, choose a
+new run-specific `--out-dir`, such as `foundry-review/out/<round-id>/`, rather than overwriting a
+previous report. Keep the original and any dated correction separately.
 
 ## What it does
 
@@ -261,8 +263,8 @@ Claude + GPT first-review breadth pair.
 - Does **not** edit, create, move, or stage any synopsis file — report-only.
 - Does **not** hardcode the endpoint/resource (user-specific) or use API keys (AAD only).
 - Does **not** deploy models for you — deploy once via Azure CLI (above).
-- Does **not** replace the in-CLI `synopsis-reviewer-claude` / `-gpt` pair or `REVIEW.md`'s
-  rotation discipline; it **widens** the vendor set for a given round.
+- Does **not** replace the default `synopsis-reviewer-gpt` / `-claude` / `-gemini` panel or
+  `REVIEW.md`'s independent-review discipline; it can **widen** a round on explicit request.
 - Does **not** commit review outputs — `out/` is git-ignored (only the scripts are
   versioned).
 

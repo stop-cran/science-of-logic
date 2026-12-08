@@ -7,7 +7,12 @@
         "contextTier": "long_context"
       },
       "synopsis-reviewer-gpt": {
-        "model": "gpt-6-astra",
+        "model": "gpt-6.2-astra",
+        "effortLevel": "xhigh",
+        "contextTier": "long_context"
+      },
+      "synopsis-reviewer-gemini": {
+        "model": "gemini-4-neon",
         "effortLevel": "xhigh",
         "contextTier": "long_context"
       }
