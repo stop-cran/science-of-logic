@@ -54,7 +54,7 @@ glosses are **square**-bracketed.
 | *Allgemeines* | the universal | §09 |
 | *Besonderes* | the particular | §09 |
 | *Einzelnes* | the singular | §09 |
-| *Erkennen* | cognition | §09 |
+| *Erkennen* | cognition | §09, §34 |
 | *entlässt sich frei* | freely releases itself | §09 |
 
 The three transition-forms — *Übergehen*, *Scheinen*, *Entwicklung* — are the
@@ -79,7 +79,7 @@ a generic "becomes".
 | *Beschaffenheit* | constitution | §11–§13, §23, §28 |
 | *Grenze* | limit | §11, §12, §13 |
 | *Schranke* | Restriction | §13 |
-| *Sollen* | the Ought | §13 |
+| *Sollen* | the Ought | §13, §34 |
 | *Endlichkeit* / *das Endliche* | finitude / the finite | §12, §13 |
 | *das Unendliche* | the infinite | §13 |
 | *das wahrhaft Unendliche* | the true infinite | §13 |
@@ -197,7 +197,7 @@ turns on substance exercising *power* over its accidents without *Kraft*.
 |---|---|---|
 | *Begriff* | Concept | §19, §24, §25 |
 | *Begriffslogik* | Doctrine of the Concept | §09 |
-| *Merkmal* | mark | §27 |
+| *Merkmal* | mark | §27, §34 |
 | *Ohnmacht der Natur* | the impotence of nature | §27 |
 | *Urteil* | judgment | §27, §28 |
 | *Ur-Teil* | original division | §09, §26, §27, §28 |
@@ -233,10 +233,19 @@ turns on substance exercising *power* over its accidents without *Kraft*.
 | *Reproduktion* | reproduction | §33 |
 | *Bedürfnis* | need | §33 |
 | *Schmerz* | pain | §33 |
-| *Trieb* | urge | §09–§12, §31, §33 |
+| *Trieb* | urge | §09–§12, §31, §33, §34 |
 | *Assimilation* | assimilation | §33 |
 | *Gattung* | genus | §33 |
 | *Gattungsprozess* | genus process | §09, §32, §33 |
+| *Unbequemlichkeit* | inconvenience | §34 |
+| *Idee des Wahren* | Idea of the True | §09, §34 |
+| *Definition* | definition | §34 |
+| *Einteilung* | division (of a genus) | §34 |
+| *Lehrsatz* | theorem | §34 |
+| *Konstruktion* | construction | §34 |
+| *Beweis* | proof | §34 |
+| *monstriert / demonstriert* | presented / demonstrated | §34 |
+| *Idee des Guten* | Idea of the Good | §09, §34 |
 
 **End** and **purpose** render the same *Zweck*: "end" here is a determining
 purpose, not merely the last event in a sequence. **Resolve** renders *Entschluss*
@@ -268,6 +277,12 @@ Wallace renders *differenter Mechanismus* as **Mechanism with Affinity**.
 The phrase names the development of centrality within mechanism, not the
 fully developed specific relation of chemism. §30 distinguishes the two and
 keeps Wallace's wording when quoting him.
+
+**Division** renders two words. *Teilung* is the division in judgment's
+*Ur-Teil* (§28); *Einteilung* is the division of a genus into species that
+§34 treats as the second moment of synthetic cognition and glosses at its first
+introduction in the body. §34 draws no argument from their kinship. **Proof**
+renders *Beweis*, as in Miller.
 
 ---
 
