@@ -286,6 +286,19 @@ renders *Beweis*, as in Miller.
 
 ---
 
+## Marxian comparison
+
+| German | Our prose | Where used |
+|---|---|---|
+| *Gattungswesen* | species-being | [Hegel and Marx I](essays/2026-12-12-hegel-and-marx-i-objectification-social-reproduction-and-alienation.md), III |
+
+This is a term used by Marx in the 1844 manuscripts, not a replacement for Hegel's
+**genus** (*Gattung*). The Milligan edition's editorial note 20 identifies the
+German term; the essay explains its use without treating the account of human
+capacities as already proved.
+
+---
+
 ## Latin and quoted formulas
 
 | Formula | Our prose | §§ |
