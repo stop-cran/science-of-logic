@@ -55,7 +55,7 @@ glosses are **square**-bracketed.
 | *Besonderes* | the particular | §09 |
 | *Einzelnes* | the singular | §09 |
 | *Erkennen* | cognition | §09, §34 |
-| *entlässt sich frei* | freely releases itself | §09 |
+| *entlässt sich frei* | freely releases itself | §09, §35 |
 
 The three transition-forms — *Übergehen*, *Scheinen*, *Entwicklung* — are the
 spine of the method and are kept verbally distinct throughout: being *passes
@@ -246,6 +246,7 @@ turns on substance exercising *power* over its accidents without *Kraft*.
 | *Beweis* | proof | §34 |
 | *monstriert / demonstriert* | presented / demonstrated | §34 |
 | *Idee des Guten* | Idea of the Good | §09, §34 |
+| *absolute Idee* | Absolute Idea | §09, §35 |
 
 **End** and **purpose** render the same *Zweck*: "end" here is a determining
 purpose, not merely the last event in a sequence. **Resolve** renders *Entschluss*
