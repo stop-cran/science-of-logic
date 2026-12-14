@@ -31,6 +31,10 @@ content is a preferred synonym. Run the mechanical gate before submitting:
 form the default independent panel: **GPT 6.2 Astra, Claude Opus 5.5, and Gemini 4 Neon**.
 Use all three for the first breadth pass on the same frozen revision; use bounded rechecks
 after fixes. Routing and the local review-value record are specified in `REVIEW.md`.
+Author-authorized supplements or recovery from an unfinished broad review can use
+[Bounded facet reviews](../REVIEW.md#bounded-facet-reviews) and the model-neutral
+`synopsis-reviewer-{argument,language,sources,science}` prompts. This is not an automatic
+expansion or replacement of the default panel; retain overlapping whole-file judgment.
 
 For authoring as well as review, apply [Attribution and critique](../REVIEW.md#attribution-and-critique).
 That is the canonical contract for textual fidelity, methodological reconstruction, and criticism;
