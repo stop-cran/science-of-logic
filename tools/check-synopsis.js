@@ -315,7 +315,7 @@ if (glossaryPath && md) {
   const clean = t => t.replace(/\*\*|\*|_|`|\([^)]*\)|\[[^\]]*\]/g, '').trim()
     .replace(/^(?:der|die|das|den|dem|des|the|a|an)\s+/i, '').trim();
   const byNumber = new Map([...sources].map(([f, src]) => [f.slice(0, 2), src.replace(/\*\*|\*/g, '')]));
-  const rawCells = ln => ln.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/);
+  const rawCells = ln => ln.replace(/^\s*(?:>\s?)*/, '').trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/);
   const ITEM = /^§\s?(\d{2})(?:\s*[–—-]\s*§?\s?(\d{2}))?$/;
   const tokens = md.parse(gsrc, {});
   for (let i = 0; i < tokens.length; i++) {

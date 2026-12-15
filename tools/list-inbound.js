@@ -12,8 +12,8 @@
 //
 // Documents are read with markdown-it, the parser of tools/check-synopsis.js, so paragraphs,
 // block quotes, list items, table cells and links are what the renderer produces: a citation
-// wrapped across lines is one sentence, a link is any rendered link (inline or reference-style,
-// not an image's alt text), and code, HTML comments and reference definitions are not prose.
+// wrapped across lines is one sentence, a link is any rendered link (inline, reference-style or a
+// bare URL, as the gate's linkify renders it; not an image's alt text), and code, HTML comments and reference definitions are not prose.
 // The line shown is where the sentence's earliest citation or link starts. A link cites NN when
 // its destination resolves to NN's file or names a file "NN-….md" in a synopsis/ or конспект/
 // directory (a repository URL, or a broken relative link). A § number directly preceded by a
@@ -48,7 +48,7 @@ if (!MarkdownIt) {
   console.error('markdown-it is not resolvable. Run:  npx -y -p markdown-it@14 node tools/list-inbound.js NN');
   process.exit(2);
 }
-const md = new MarkdownIt({ html: true });
+const md = new MarkdownIt({ html: true, linkify: true });
 
 const firstDir = names => names.map(d => path.join(repo, d)).find(d => fs.existsSync(d));
 const synopsisDir = firstDir(['synopsis', 'конспект']);
@@ -122,7 +122,13 @@ const runOf = (inline, firstLine) => {
     else if (c.type === 'softbreak' || c.type === 'hardbreak') { text += ' '; lines.push([text.length, ++line]); }
     else if (/^(em|strong|s)_(open|close)$/.test(c.type)) text += c.markup;
     else if (c.type === 'code_inline') text += ' '.repeat(c.content.length + 2);
-    else if (c.type === 'link_open') links.push([text.length, c.attrGet('href')]);
+    else if (c.type === 'html_inline') {
+      // hidden markup (a comment) still spans its source lines
+      for (const nl of c.content.matchAll(/\n/g)) { void nl; text += ' '; lines.push([text.length, ++line]); }
+    } else if (c.type === 'link_open') links.push([text.length, c.attrGet('href')]);
+    else if (c.type === 'link_close' && links.length && !text.slice(links[links.length - 1][0]).trim()) {
+      text += `‹${links[links.length - 1][1]}›`; // a link whose only content is an image
+    }
   }
   return { text, links, lineAt: off => lines.filter(([s]) => s <= off).pop()[1] };
 };
