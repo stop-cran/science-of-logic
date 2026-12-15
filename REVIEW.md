@@ -139,7 +139,7 @@ the residual consensus-as-proof rule below and an example that named, but did no
 ## The critique loop
 
 1. **Author** drafts/edits an installment, runs the mechanical checker, submits.
-2. **Independent panel** — GPT 6.2 Astra, Claude Opus 5.5, and Gemini 4 Neon — critiques
+2. **Independent panel** — GPT 6.3 Astra, Claude Opus 5.5, and Gemini 4 Carbon — critiques
    the same frozen revision against this file before seeing competing verdicts.
 3. **Author** applies genuine fixes *with judgment*, **holds** the rest *with explicit rationale*,
    propagates any canon change to earlier installments, re-runs the checker, and **verifies**.
@@ -173,8 +173,8 @@ answer; if it is there, the whole remedy is one clause pointing at it. Check too
 is not smuggling in a coinage where the settled text already has a bolded term for the same thing —
 a term with exactly one corpus occurrence, and that one your own, is the tell.
 
-**Default to three independent reviewers.** Run `synopsis-reviewer-gpt` (**GPT 6.2 Astra**),
-`synopsis-reviewer-claude` (**Claude Opus 5.5**), and `synopsis-reviewer-gemini` (**Gemini 4 Neon**)
+**Default to three independent reviewers.** Run `synopsis-reviewer-gpt` (**GPT 6.3 Astra**),
+`synopsis-reviewer-claude` (**Claude Opus 5.5**), and `synopsis-reviewer-gemini` (**Gemini 4 Carbon**)
 on identical whole-file briefs and frozen inputs. Gemini is a standing panel member, not only a
 tie-breaker. Each reviewer records its own findings before seeing competing reports or the
 coordinator's adjudication. Version changes are named by commit or file hash; do not silently
@@ -183,7 +183,7 @@ An author-authorized departure from whole-file coverage must follow
 [Bounded facet reviews](#bounded-facet-reviews), not silently change a generalist's brief.
 
 The CLI routing is in `.github/copilot/settings.json` under `subagents.agents.<name>`, at `xhigh`
-and `long_context`. For nested Copilot app sessions, explicitly select the corresponding model,
+and `long_context` (Gemini 4 Carbon: `high`, its maximum effort). For nested Copilot app sessions, explicitly select the corresponding model,
 reasoning effort and context tier at creation; the CLI routing file does not configure those
 sessions. Report unavailable models or settings rather than silently substituting. Prefer nested
 app sessions to hidden CLI processes for long-running review.

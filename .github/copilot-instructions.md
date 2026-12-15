@@ -28,7 +28,7 @@ line counts, so don't spend a round re-deriving them, and don't report a finding
 content is a preferred synonym. Run the mechanical gate before submitting:
 `npx -y -p markdown-it@14 node tools/check-synopsis.js`. The `synopsis-reviewer-gpt`,
 `synopsis-reviewer-claude`, and `synopsis-reviewer-gemini` custom agents in `.github/agents/`
-form the default independent panel: **GPT 6.2 Astra, Claude Opus 5.5, and Gemini 4 Neon**.
+form the default independent panel: **GPT 6.3 Astra, Claude Opus 5.5, and Gemini 4 Carbon**.
 Use all three for the first breadth pass on the same frozen revision; use bounded rechecks
 after fixes. Routing and the local review-value record are specified in `REVIEW.md`.
 Author-authorized supplements or recovery from an unfinished broad review can use
