@@ -16,8 +16,8 @@
     "message": "German glosses go in parentheses outside the quotation — `the **soul** (*Seele*)` — never in square brackets, which falsely imply the translator supplied the word (§23, §24)"
   },
   {
-    "pattern": "\\bthis (corpus|synopsis) (has|had) (itself )?\\w+ (loosely|wrongly|incorrectly|carelessly)|\\bused loosely\\b|\\b(an |the )?(earlier|previous|prior|former) (draft|version|revision|wording)s?\\b|\\bas (originally|first) (written|drafted|stated)\\b|\\bwe (previously|earlier|once) (said|wrote|claimed|stated)\\b",
-    "flags": "i",
+    "pattern": "\\b(this|the|our) (corpus|synopsis|installment)\\b[^.;]{0,60}?\\b(loosely|wrongly|incorrectly|carelessly|mistakenly|imprecisely)\\b|\\b(this|the|our) (corpus|synopsis|installment)( has| had)? (previously|once|originally|formerly) (said|wrote|written|called|described|rendered|claimed|stated)\\b|\\bwe (had )?(previously|earlier|once|originally|formerly) (said|wrote|claimed|stated|called|described|rendered)\\b|\\b(earlier|previous|prior|former) (draft|revision|wording|version)s? of (this|the) (corpus|synopsis|installment|section|paragraph|sentence|line|essay)\\b|\\b(an|the|this) (earlier|previous|prior|former) drafts?\\b",
+    "flags": "iu",
     "advisory": true,
     "message": "possible repair narration — describe the corpus, do not narrate its repair (REVIEW.md, 'Describe the corpus'); keep only if anchored in content, as a stated change of view (§27 round, 2026-12-15)"
   }

@@ -12,22 +12,25 @@ const path = require('path');
 
 const repo = path.join(__dirname, '..');
 
-// markdown-it gives the precise single-<em> render check. Resolve it locally (or via NODE_PATH),
-// from the sibling science-of-logic repo (the repos are mirrors), or from the package that the
-// documented `npx -p markdown-it@14` installs: npx puts that install's node_modules/.bin on PATH
-// but sets no NODE_PATH, so a bare require cannot see it. If nothing resolves, the abstract and
-// cross-reference gates are skipped with a warning rather than producing a false failure.
+// markdown-it gives the precise single-<em> render check. Resolve it first from the package that
+// the documented `npx -p markdown-it@14` installs (npx puts that install's node_modules/.bin on
+// PATH but sets no NODE_PATH, so a bare require cannot see it), then locally or via NODE_PATH,
+// then from the sibling science-of-logic repo (the repos are mirrors). The version used is
+// printed, with an advisory if it is not the pinned major 14. If nothing resolves, the abstract
+// and cross-reference gates are skipped with a warning rather than producing a false failure.
 let md = null;
 let mdFrom = null;
-const mdCandidates = ['markdown-it', path.join(repo, '..', 'science-of-logic', 'node_modules', 'markdown-it')]
-  .concat((process.env.PATH || '').split(path.delimiter)
-    .filter(d => /node_modules[\\/]\.bin[\\/]?$/.test(d))
-    .map(d => path.join(d, '..', 'markdown-it')));
+let mdVersion = null;
+const mdCandidates = (process.env.PATH || '').split(path.delimiter)
+  .filter(d => /node_modules[\\/]\.bin[\\/]?$/.test(d))
+  .map(d => path.join(d, '..', 'markdown-it'))
+  .concat(['markdown-it', path.join(repo, '..', 'science-of-logic', 'node_modules', 'markdown-it')]);
 for (const p of mdCandidates) {
   try {
     md = new (require(p))({ html: true, linkify: true, typographer: true });
     let version = '?';
     try { version = require(p === 'markdown-it' ? 'markdown-it/package.json' : path.join(p, 'package.json')).version; } catch { /* unknown */ }
+    mdVersion = version;
     mdFrom = `${version} from ${p === 'markdown-it' ? require.resolve('markdown-it') : p}`;
     break;
   } catch { /* try next */ }
@@ -53,7 +56,7 @@ let denyRules = [];
 if (fs.existsSync(denyPath)) {
   try {
     denyRules = JSON.parse(fs.readFileSync(denyPath, 'utf8'))
-      .map(r => ({ re: new RegExp(r.pattern, r.flags || ''), message: r.message, advisory: r.advisory === true }));
+      .map(r => ({ re: new RegExp(r.pattern, (r.flags || '').replace(/[gy]/g, '')), message: r.message, advisory: r.advisory === true }));
   } catch (e) {
     console.error('canon-denylist.json could not be parsed:', e.message);
     process.exit(1);
@@ -68,6 +71,7 @@ let advisories = 0;
 const advise = (file, msg) => { console.log(`  ? ${file}: ${msg}`); advisories++; };
 
 const sources = new Map();
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Scan a source string line-by-line against the canon denylist; report under `label`.
 const scanCanon = (label, text) => {
@@ -101,6 +105,23 @@ for (const f of files) {
         const wraps = /^<p><em>/.test(ab) && /<\/em><\/p>$/.test(ab);
         if (!wraps || opens !== closes) {
           fail(f, `abstract is not a single <em> span (wraps:${wraps}, em ${opens}/${closes})`);
+        } else {
+          // A title or term nested in the italic abstract renders roman between spans, which the
+          // house style allows ("… of the</em> Science of Logic, <em>re-traversing …"). A long
+          // roman run between spans is more likely a stray "*" and is printed for a reader.
+          let depth = 0;
+          let gapStart = -1;
+          for (const m of ab.matchAll(/<\/?em>/g)) {
+            if (m[0] === '<em>') {
+              if (depth === 0 && gapStart >= 0) {
+                const words = ab.slice(gapStart, m.index).replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean);
+                if (words.length > 6) advise(f, `abstract has ${words.length} roman words between italic spans ("${words.slice(0, 6).join(' ')} …"); check for a stray *`);
+              }
+              depth++;
+            } else if (--depth === 0) {
+              gapStart = m.index + m[0].length;
+            }
+          }
         }
       }
     }
@@ -133,9 +154,11 @@ for (const f of files) {
     fail(f, 'LaTeX math delimiters found ($…$ / \\(…\\)) — use italic-plain math');
   }
 
-  // 4. README has an entry linking this file.
-  if (readme && !readme.includes(f)) {
-    fail(f, 'no README entry links this file');
+  // 4. README has an entry linking this file: a Markdown link whose destination is this file in
+  //    the installment directory. A bare file name in prose does not count.
+  const linkTo = new RegExp(`\\]\\(\\s*<?(?:\\./)?${esc(path.basename(dir))}/${esc(f)}(?:#[^)\\s>]*)?>?(?:\\s+"[^"]*")?\\s*\\)`, 'u');
+  if (!linkTo.test(readme)) {
+    fail(f, readme ? 'no README entry links this file' : 'README.md is missing or empty, so no entry links this file');
   }
 
   // 5. Canon denylist (locked-terminology violations).
@@ -243,40 +266,57 @@ if (md) {
 // The README is held to the canon denylist too.
 if (readme) scanCanon('README.md', readme);
 
-// 7. Glossary §§ column (advisory). GLOSSARY.md: "The §§ column lists the installments in which
-//    the gloss actually occurs". A row's term occurs when its German form (case-insensitive, a
-//    leading article and one trailing n/s ignored) or one of its renderings (split at "/", ","
-//    or ";", markup, brackets and a leading article removed) begins a word in the installment.
-//    A listed installment containing neither is printed for a reader; unlisted occurrences are
-//    not, because renderings are common English words and the column is not an exhaustive index.
-//    Rows without a §§ column (the Russian glossary) are not checked.
+// 7. Glossary §§ column (advisory). GLOSSARY.md: the §§ column lists the installments in which
+//    the term occurs, as the German form or its rendering. Each cell is split into alternatives
+//    at "/" (renderings also at "," or ";"); markup, brackets and a leading article are removed.
+//    An alternative occurs when it stands as a whole word, allowing a short inflectional ending
+//    (so "unit" does not match "unity", nor "unrest" "unrestricted"). This is a heuristic: a
+//    listed installment containing no alternative is printed for a reader. Unlisted occurrences
+//    are not, because renderings are common English words and the column is not an exhaustive
+//    index. A listed number that is not an installment, cell text that is not a § list, and a
+//    §-bearing table row that is not three cells are printed too. Rows without a §§ column (the
+//    Russian glossary) are not checked.
 const glossaryPath = ['GLOSSARY.md', 'ГЛОССАРИЙ.md'].map(f => path.join(repo, f)).find(f => fs.existsSync(f));
 if (glossaryPath) {
-  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const startsWord = (text, term) => term && new RegExp(`(?<![\\p{L}\\p{N}])${esc(term)}`, 'iu').test(text);
-  const byNumber = new Map([...sources].map(([f, src]) => [f.slice(0, 2), src]));
-  const expand = cell => {
-    const out = [];
-    for (const m of cell.matchAll(/§(\d{2})(?:\s*[–—-]\s*§?(\d{2}))?/g)) {
-      for (let n = +m[1]; n <= +(m[2] || m[1]); n++) out.push(String(n).padStart(2, '0'));
-    }
-    return out;
+  const gname = path.basename(glossaryPath);
+  const ENDING = '(?:s|es|n|en|e|er|ern|em|d|ed|ing|ings)?';
+  const occurs = (text, term) => {
+    const forms = [...new Set([term, term.length > 4 ? term.replace(/s$/i, '') : term])].map(esc).join('|');
+    return new RegExp(`(?<![\\p{L}\\p{N}])(?:${forms})${ENDING}(?![\\p{L}\\p{N}])`, 'iu').test(text);
   };
+  const clean = t => t.replace(/\*\*|\*|_|`|\([^)]*\)|\[[^\]]*\]/g, '').trim()
+    .replace(/^(?:der|die|das|den|dem|des|the|a|an)\s+/i, '').trim();
+  const byNumber = new Map([...sources].map(([f, src]) => [f.slice(0, 2), src.replace(/\*\*|\*/g, '')]));
+  const SECTION = /§\s?(\d{2})(?:\s*[–—-]\s*§?(\d{2}))?/g;
+  const isRussianTable = /ГЛОССАРИЙ/.test(gname);
   fs.readFileSync(glossaryPath, 'utf8').split(/\r?\n/).forEach((ln, i) => {
-    const row = ln.match(/^\|\s*\*([^|*]+)\*\s*\|([^|]+)\|\s*(§\d{2}[^|]*?)\s*\|\s*$/);
-    if (!row) return;
-    const german = row[1].trim().replace(/^(der|die|das|den|dem|des)\s+/i, '').replace(/[ns]$/i, '');
-    const renderings = row[2].split(/\s*[/,;]\s*/)
-      .map(r => r.replace(/\*\*|\*|\([^)]*\)|\[[^\]]*\]/g, '').trim().replace(/^(the|a|an)\s+/i, '').replace(/s$/i, ''))
-      .filter(Boolean);
-    const missing = expand(row[3]).filter(n => {
-      const text = byNumber.get(n);
-      return text !== undefined && !startsWord(text, german) && !renderings.some(r => startsWord(text, r));
-    });
+    if (isRussianTable || !/^\|/.test(ln) || !/§\s?\d{2}/.test(ln)) return;
+    const cells = ln.replace(/^\|/, '').replace(/\|\s*$/, '').split('|').map(c => c.trim());
+    if (cells.length !== 3 || !/^§/.test(cells[2])) {
+      advise(gname, `glossary: §-bearing row not read as | German | rendering | §§ | — line ${i + 1}`);
+      return;
+    }
+    const listed = [];
+    for (const m of cells[2].matchAll(SECTION)) {
+      for (let n = +m[1]; n <= +(m[2] || m[1]); n++) listed.push(String(n).padStart(2, '0'));
+    }
+    if (cells[2].replace(SECTION, '').replace(/[,;\s]|\band\b/g, '')) {
+      advise(gname, `glossary: §§ cell "${cells[2]}" has text that is not a § list — line ${i + 1}`);
+    }
+    const unknown = listed.filter(n => !byNumber.has(n));
+    if (unknown.length) {
+      advise(gname, `glossary: §§ cell lists ${unknown.map(n => '§' + n).join(', ')}, which is not an installment — line ${i + 1}`);
+    }
+    const alternatives = cells[0].split('/').concat(cells[1].split(/[/,;]/)).map(clean).filter(Boolean);
+    const missing = listed.filter(n => byNumber.has(n) && !alternatives.some(a => occurs(byNumber.get(n), a)));
     if (missing.length) {
-      advise(path.basename(glossaryPath), `glossary: *${row[1].trim()}* — neither the term nor "${row[2].trim()}" occurs in ${missing.map(n => '§' + n).join(', ')} — line ${i + 1}`);
+      advise(gname, `glossary: neither "${cells[0]}" nor "${cells[1]}" occurs in ${missing.map(n => '§' + n).join(', ')} — line ${i + 1}`);
     }
   });
+}
+
+if (md && !/^14\./.test(mdVersion || '')) {
+  advise('parser', `markdown-it ${mdVersion} is not the pinned major 14; run the documented npx command`);
 }
 
 if (md) console.log(`\nmarkdown-it: ${mdFrom}`);

@@ -622,9 +622,12 @@ failure to go on, and §03 was amended to say so. §04 still credited §03 with 
 product of the Understanding" — a claim §03 now explicitly refuses, in a sentence sharing no
 distinctive phrase with anything that had been edited. Phrase-grep cannot find this. **After changing
 what an installment asserts, grep the corpus for its number and read what each citation says it
-holds.** `node tools/list-inbound.js NN` lists every sentence in the other installments, the essays
-and the README that cites §NN or links its file; read each listed sentence against the amended text
-and record in the round record that the list was read. **Grounding, 2026-12-15:** this rule, grounded
+holds.** `node tools/list-inbound.js NN` lists the sentences in the other installments, the essays
+and the README that cite §NN or link its file; read each listed sentence against the amended text
+and record in the round record that the list was read. It is a candidate list, not a proof of
+coverage: it skips a § number directly after a known source title (*SL*, *Enc.*, …; extend its
+`SOURCE_TITLES` when a new source is cited by number), keeps one after a German gloss
+(`(*Schein*, §20)`), and may list an external § reference that a reader then sets aside. **Grounding, 2026-12-15:** this rule, grounded
 in the same §27/§04 pair, did not stop a later stale report: after §27 came to leave the warrant of
 the impotence-of-nature verdict open, §04:120 still said §27 rejects it, and all three §27 panelists
 found that as a Blocker. A rule that recurs unfollowed gets a tool.
@@ -1048,16 +1051,29 @@ npx -y -p markdown-it@14 node tools/check-synopsis.js
 For every Section III installment (NN ≥ 10) it checks:
 
 - **Abstract renders as a *single outer* `<em>` span** — the house-style trap. A trailing
-  `**bold**` term or a stray `*` that drops outside the span is the usual cause.
+  `**bold**` term or a stray `*` that drops outside the span is the usual cause. The paragraph
+  must open and close inside emphasis with balanced tags. A title or term nested in the italic
+  abstract renders roman between spans, which the house style allows, so the check does not prove
+  every word is italic; a roman run of more than six words between spans is printed as an advisory
+  (a likely stray `*`).
 - Section skeleton present: `## I.` … and a `## Coda`.
+
+For every numbered installment it checks:
+
 - **No LaTeX math** (`$…$`, `\(…\)`) — math is italic-plain.
-- A **README entry** links the file.
+- A **README entry** links the file: a Markdown link to `synopsis/NN-….md`. A bare file name in
+  prose does not count, and a missing README fails every installment.
 - **Canon denylist** — locked-terminology violations in `tools/canon-denylist.json` fail
   mechanically (e.g. a stray `ℏ`); the installments **and** the README are scanned.
-- **Advisories** (`?` lines) do not fail the run; read each and decide. A denylist rule marked
-  `"advisory": true` flags wording that is usually a defect but can be legitimate in context
-  (common repair-narration phrases). The glossary check flags a row whose §§ column lists an
-  installment in which neither the German term nor its rendering occurs.
+
+**Advisories** (`?` lines) do not fail the run; read each and decide. A denylist rule marked
+`"advisory": true` flags wording that is usually a defect but can be legitimate in context: the
+repair-narration rule matches the corpus or "we" as the subject of a loose, wrong or earlier
+wording, and an earlier draft, not Hegel's own edition history. It is a heuristic and misses
+other phrasings. The glossary check splits each row into its German forms and renderings and
+flags a listed installment in which none occurs as a whole word (a short inflectional ending
+allowed), a listed number that is not an installment, and a §§ cell or row it cannot read. The
+parser check flags a `markdown-it` that is not the pinned major 14.
 
 Across **all** numbered installments it also checks **cross-reference loci**: an explicit
 `§NN, IV`, `§NN, II.4`, `§NN, II and VIII` or `§NN, III–IV` must name rendered headings that
@@ -1065,12 +1081,13 @@ exist in installment NN, with Roman labels matched literally and fenced code, HT
 inline code ignored on both sides. This needs the same parser as the abstract check. Without it
 both checks print `SKIPPED` (the skip alone does not fail the run), so read the receipt: it must show
 `abstract check: markdown-it (precise)` and `cross-reference check: markdown-it …`. The documented
-`npx -p` command supplies the parser: the checker finds the package npx installed and prints
+`npx -p` command supplies the parser: the checker tries the package npx installed first, then a
+local or `NODE_PATH` install, then the sibling repo, and prints the one selected as
 `markdown-it: <version> from <path>`. A receipt still showing `SKIPPED` means those two gates did
 not run; fix the environment and rerun rather than reporting PASS. **Grounding, 2026-12-15:** until
-then the documented command never resolved the parser, because npx sets no `NODE_PATH`, so every
-run of it skipped both checks while printing PASS; the §27 panel ran them only because its kickoff
-supplied `NODE_PATH`. The check
+then the checker could not see the package npx installed, because npx sets no `NODE_PATH`; with no
+other install resolvable, as in this checkout, the documented command skipped both checks while
+printing PASS. The §27 panel ran them only because its kickoff supplied `NODE_PATH`. The check
 proves only that the heading exists. It does not check other locators (`§NN`, `§§33, 34`,
 `§NN Coda`, the letter in `§04, II.B`) or what the target says: verify those and every claim
 about a sibling against the passage.

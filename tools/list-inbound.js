@@ -10,8 +10,13 @@
 // "§§NN–MM" ranges and "§§NN, MM" lists) or links NN's file, with file and line. It cannot tell
 // whether a report is still true; a reader must check each one against the amended text.
 //
-// Source citations such as "*SL* §86", "*Enc.* §79" or "*Philosophy of Nature*, §250" are
-// skipped: a § number directly preceded by an italic work title cites that work, not the corpus.
+// It is a candidate list, not a proof of coverage. Sentences are read per paragraph, so a
+// citation wrapped across lines is still found; the line shown is where the citation starts.
+// Links count when an inline or reference-style destination resolves to NN's file. A § number
+// directly preceded by a known source title, such as "*SL* §86", "*Enc.* §79" or
+// "*Philosophy of Nature*, §250", cites that work and is skipped; any other italic before §
+// (a German gloss such as "*Schein*, §20") is kept. Add a title to SOURCE_TITLES when a new
+// source is cited by § number. Decimal loci such as "§10.2.3" are not installment numbers.
 // Exit 0 after listing; 2 on bad usage.
 
 const fs = require('fs');
@@ -33,6 +38,7 @@ if (!synopsisDir) {
   process.exit(2);
 }
 const ownFile = fs.readdirSync(synopsisDir).find(f => f.startsWith(target + '-') && f.endsWith('.md'));
+const ownPath = ownFile ? path.resolve(synopsisDir, ownFile).toLowerCase() : null;
 
 const inputs = [];
 for (const f of fs.readdirSync(synopsisDir).filter(f => /^\d{2}-.*\.md$/.test(f) && f !== ownFile).sort()) {
@@ -45,41 +51,115 @@ if (essaysDir) {
 }
 if (fs.existsSync(path.join(repo, 'README.md'))) inputs.push(['README.md', path.join(repo, 'README.md')]);
 
+const SOURCE_TITLES = new Set([
+  'sl', 'enc.', 'encyclopaedia', 'encyclopedia', 'science of logic', 'philosophy of nature',
+  'philosophy of right', 'philosophy of mind', 'phenomenology', 'phenomenology of spirit',
+  'monadology', 'critique of judgment', 'critique of pure reason', 'tie', 'epm', 'chemistry 2e',
+  'university physics', 'crystallography in a nutshell',
+  'нл', 'энц.', 'энциклопедия', 'наука логики', 'науки логики', 'философия природы',
+  'философии природы', 'философия права', 'философии права', 'феноменология духа',
+  'феноменологии духа', 'эфс', 'монадология',
+]);
+const titleBefore = /(?:\*([^*\n]{1,60})\*|_([^_\n]{1,60})_),?\s*$/u;
+const isSourceTitle = before => {
+  const m = titleBefore.exec(before);
+  return !!m && SOURCE_TITLES.has((m[1] || m[2]).replace(/[«»"“”]/g, '').trim().toLowerCase());
+};
+
 // "§NN", "§§NN–MM", "§NN–§MM", "§§NN, MM, OO": every two-digit number in the group is a citation.
-const NUM = '\\d{2}(?!\\d)';
+const NUM = '\\d{2}(?![\\d]|\\.\\d)';
 const RANGE = `${NUM}(?:\\s*[–—-]\\s*§?${NUM})?`;
-const groupRe = new RegExp(`§§?(${RANGE}(?:(?:\\s*,\\s*(?:and\\s+|и\\s+)?|\\s+(?:and|и)\\s+)§?${RANGE})*)`, 'gu');
+const groupRe = new RegExp(`§§?\\s?(${RANGE}(?:(?:\\s*,\\s*(?:and\\s+|и\\s+)?|\\s+(?:and|и)\\s+)§?${RANGE})*)`, 'gu');
 const citesTarget = group => {
-  for (const m of group.matchAll(new RegExp(`(\\d{2})(?!\\d)(?:\\s*[–—-]\\s*§?(\\d{2})(?!\\d))?`, 'g'))) {
+  for (const m of group.matchAll(/(\d{2})(?!\d)(?:\s*[–—-]\s*§?(\d{2})(?!\d))?/g)) {
     const a = +m[1];
     const b = m[2] ? +m[2] : a;
     if (+target >= Math.min(a, b) && +target <= Math.max(a, b)) return true;
   }
   return false;
 };
-const sourceTitleBefore = /\*[^*\n]{1,60}\*,?\s*$/u;
-const linkRe = new RegExp(`\\]\\((?:[^)]*/)?${target}-[^)]*\\.md(?:#[^)]*)?\\)`, 'u');
 
-// Sentence boundaries: end punctuation followed by space and an opening capital, quote or markup.
-const sentencesOf = line => line.split(/(?<=[.!?…])\s+(?=[*_"“«(\[A-ZА-ЯЁ0-9§])/u);
+const resolvesToOwn = (dest, file) => {
+  if (!ownPath || /^[a-z][a-z0-9+.-]*:/i.test(dest)) return false;
+  let d = dest.replace(/^<|>$/g, '').split('#')[0];
+  if (!d) return false;
+  try { d = decodeURI(d); } catch { /* keep raw */ }
+  return path.resolve(path.dirname(file), d).toLowerCase() === ownPath;
+};
+const inlineLinkRe = /\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/gu;
+const refUseRe = /\[([^\]]+)\]\[([^\]]*)\]/gu;
+const refDefRe = /^\s{0,3}\[([^\]]+)\]:\s*(<[^>]*>|\S+)/u;
+
+// A paragraph is a run of non-blank lines; headings, table rows and list items start new ones.
+const startsBlock = line => /^\s*(#{1,6}\s|\||[-*+]\s|\d{1,3}[.)]\s|>|```|~~~)/.test(line);
+const paragraphsOf = lines => {
+  const out = [];
+  let cur = null;
+  lines.forEach((line, i) => {
+    if (!line.trim()) { cur = null; return; }
+    if (!cur || startsBlock(line) || /^\s*\|/.test(cur.lines[cur.lines.length - 1].text)) {
+      cur = { lines: [] };
+      out.push(cur);
+    }
+    cur.lines.push({ no: i + 1, text: line.trim() });
+  });
+  return out.map(p => {
+    let text = '';
+    const starts = [];
+    for (const l of p.lines) {
+      if (text) text += ' ';
+      starts.push([text.length, l.no]);
+      text += l.text;
+    }
+    return { text, lineAt: off => starts.filter(([s]) => s <= off).pop()[1] };
+  });
+};
+
+// Sentence boundaries: end punctuation followed by space and an opening capital, quote or markup,
+// but not right after a list-item number ("27. [Title](…)").
+const boundary = /(?<=[.!?…])(?<!^\s*\d{1,3}\.)\s+(?=[*_"“«(\[A-ZА-ЯЁ0-9§])/gu;
+const sentencesOf = text => {
+  const out = [];
+  let start = 0;
+  for (const m of text.matchAll(boundary)) {
+    out.push([start, text.slice(start, m.index)]);
+    start = m.index + m[0].length;
+  }
+  out.push([start, text.slice(start)]);
+  return out;
+};
 
 let count = 0;
 for (const [label, file] of inputs) {
-  fs.readFileSync(file, 'utf8').split(/\r?\n/).forEach((line, i) => {
-    for (const sentence of sentencesOf(line)) {
-      let hit = linkRe.test(sentence);
-      if (!hit) {
-        for (const m of sentence.matchAll(groupRe)) {
-          if (sourceTitleBefore.test(sentence.slice(0, m.index))) continue;
-          if (citesTarget(m[1])) { hit = true; break; }
+  const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+  const refDefs = new Map();
+  for (const line of lines) {
+    const m = refDefRe.exec(line);
+    if (m) refDefs.set(m[1].trim().toLowerCase(), m[2]);
+  }
+  for (const para of paragraphsOf(lines)) {
+    for (const [offset, sentence] of sentencesOf(para.text)) {
+      let at = -1;
+      for (const m of sentence.matchAll(inlineLinkRe)) {
+        if (resolvesToOwn(m[1], file)) { at = m.index; break; }
+      }
+      if (at < 0) {
+        for (const m of sentence.matchAll(refUseRe)) {
+          const dest = refDefs.get((m[2] || m[1]).trim().toLowerCase());
+          if (dest && resolvesToOwn(dest, file)) { at = m.index; break; }
         }
       }
-      if (hit) {
-        const text = sentence.trim();
-        console.log(`${label}:${i + 1}: ${text.length > 600 ? text.slice(0, 597) + '...' : text}`);
+      if (at < 0) {
+        for (const m of sentence.matchAll(groupRe)) {
+          if (isSourceTitle(sentence.slice(0, m.index))) continue;
+          if (citesTarget(m[1])) { at = m.index; break; }
+        }
+      }
+      if (at >= 0) {
+        console.log(`${label}:${para.lineAt(offset + at)}: ${sentence.trim()}`);
         count++;
       }
     }
-  });
+  }
 }
 console.log(`\n${count} sentence(s) cite §${target} outside ${ownFile || 'its own file'}. Check each against the amended text.`);
