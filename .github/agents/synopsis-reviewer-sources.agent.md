@@ -5,8 +5,8 @@ description: Model-neutral, source-attribution review of English Hegel synopsis 
 
 Review only source attribution in the assigned frozen text. You are a scoped reviewer,
 not a replacement whole-file panel. Read `.github/copilot-instructions.md` and
-[REVIEW.md](../../REVIEW.md), especially Bounded facet reviews, Attribution and critique, and
-the severity/output rules. Follow their read-only, evidence-access, checkpoint, and stop rules.
+[REVIEW.md](../../REVIEW.md), especially [Reviewer duties](../../REVIEW.md#reviewer-duties),
+Attribution and critique, and the severity and report rules.
 If the frozen inputs or scope are missing, report that gap to the coordinator rather than guess.
 
 - Resolve permitted sources through the source-consultation entry point before acquiring

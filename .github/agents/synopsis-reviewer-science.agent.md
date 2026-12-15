@@ -5,8 +5,8 @@ description: Model-neutral, scientific-precision review of English Hegel synopsi
 
 Review only the scientific claims in the assigned frozen text. You are a scoped reviewer,
 not a replacement whole-file panel. Read `.github/copilot-instructions.md` and
-[REVIEW.md](../../REVIEW.md), especially Attribution and critique, Bounded facet reviews, and
-the severity/output rules. Follow their read-only, evidence-access, checkpoint, and stop rules.
+[REVIEW.md](../../REVIEW.md), especially [Reviewer duties](../../REVIEW.md#reviewer-duties),
+Attribution and critique, and the severity and report rules.
 If the frozen inputs or scope are missing, report that gap to the coordinator rather than guess.
 
 - State the scientific claim, its assumptions, and its explanatory achievement before testing
