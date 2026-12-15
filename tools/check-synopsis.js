@@ -12,12 +12,25 @@ const path = require('path');
 
 const repo = path.join(__dirname, '..');
 
-// markdown-it gives the precise single-<em> render check. Resolve it locally, or from the
-// sibling science-of-logic repo (the repos are mirrors). If neither resolves, the abstract
-// gate is skipped with a warning rather than producing a false failure.
+// markdown-it gives the precise single-<em> render check. Resolve it locally (or via NODE_PATH),
+// from the sibling science-of-logic repo (the repos are mirrors), or from the package that the
+// documented `npx -p markdown-it@14` installs: npx puts that install's node_modules/.bin on PATH
+// but sets no NODE_PATH, so a bare require cannot see it. If nothing resolves, the abstract and
+// cross-reference gates are skipped with a warning rather than producing a false failure.
 let md = null;
-for (const p of ['markdown-it', path.join(repo, '..', 'science-of-logic', 'node_modules', 'markdown-it')]) {
-  try { md = new (require(p))({ html: true, linkify: true, typographer: true }); break; } catch { /* try next */ }
+let mdFrom = null;
+const mdCandidates = ['markdown-it', path.join(repo, '..', 'science-of-logic', 'node_modules', 'markdown-it')]
+  .concat((process.env.PATH || '').split(path.delimiter)
+    .filter(d => /node_modules[\\/]\.bin[\\/]?$/.test(d))
+    .map(d => path.join(d, '..', 'markdown-it')));
+for (const p of mdCandidates) {
+  try {
+    md = new (require(p))({ html: true, linkify: true, typographer: true });
+    let version = '?';
+    try { version = require(p === 'markdown-it' ? 'markdown-it/package.json' : path.join(p, 'package.json')).version; } catch { /* unknown */ }
+    mdFrom = `${version} from ${p === 'markdown-it' ? require.resolve('markdown-it') : p}`;
+    break;
+  } catch { /* try next */ }
 }
 
 const dir = ['synopsis', 'конспект']
@@ -32,13 +45,15 @@ const readmePath = path.join(repo, 'README.md');
 const readme = fs.existsSync(readmePath) ? fs.readFileSync(readmePath, 'utf8') : '';
 
 // Canon denylist: locked-terminology violations as mechanical gates. Optional file; each rule is
-// { "pattern": "<regex>", "flags": "<opt>", "message": "<why + fix>" }.
+// { "pattern": "<regex>", "flags": "<opt>", "message": "<why + fix>" }. A rule with
+// "advisory": true is printed for a reader to judge and does not fail the run: it marks wording
+// that is usually a defect but can be legitimate in context (for example repair narration).
 const denyPath = path.join(repo, 'tools', 'canon-denylist.json');
 let denyRules = [];
 if (fs.existsSync(denyPath)) {
   try {
     denyRules = JSON.parse(fs.readFileSync(denyPath, 'utf8'))
-      .map(r => ({ re: new RegExp(r.pattern, r.flags || ''), message: r.message }));
+      .map(r => ({ re: new RegExp(r.pattern, r.flags || ''), message: r.message, advisory: r.advisory === true }));
   } catch (e) {
     console.error('canon-denylist.json could not be parsed:', e.message);
     process.exit(1);
@@ -49,6 +64,8 @@ const files = fs.readdirSync(dir).filter(f => /^\d+.*\.md$/.test(f)).sort();
 
 let failures = 0;
 const fail = (file, msg) => { console.log(`  ✗ ${file}: ${msg}`); failures++; };
+let advisories = 0;
+const advise = (file, msg) => { console.log(`  ? ${file}: ${msg}`); advisories++; };
 
 const sources = new Map();
 
@@ -56,7 +73,10 @@ const sources = new Map();
 const scanCanon = (label, text) => {
   const lines = text.split(/\r?\n/);
   for (const rule of denyRules) {
-    lines.forEach((ln, i) => { if (rule.re.test(ln)) fail(label, `canon: ${rule.message} — line ${i + 1}`); });
+    const report = rule.advisory ? advise : fail;
+    lines.forEach((ln, i) => {
+      if (rule.re.test(ln)) report(label, `${rule.advisory ? 'advisory' : 'canon'}: ${rule.message} — line ${i + 1}`);
+    });
   }
 };
 
@@ -223,8 +243,46 @@ if (md) {
 // The README is held to the canon denylist too.
 if (readme) scanCanon('README.md', readme);
 
-console.log(`\nabstract check: ${md ? 'markdown-it (precise)' : 'SKIPPED — markdown-it not resolvable (install it, or run beside the science-of-logic repo)'}`);
+// 7. Glossary §§ column (advisory). GLOSSARY.md: "The §§ column lists the installments in which
+//    the gloss actually occurs". A row's term occurs when its German form (case-insensitive, a
+//    leading article and one trailing n/s ignored) or one of its renderings (split at "/", ","
+//    or ";", markup, brackets and a leading article removed) begins a word in the installment.
+//    A listed installment containing neither is printed for a reader; unlisted occurrences are
+//    not, because renderings are common English words and the column is not an exhaustive index.
+//    Rows without a §§ column (the Russian glossary) are not checked.
+const glossaryPath = ['GLOSSARY.md', 'ГЛОССАРИЙ.md'].map(f => path.join(repo, f)).find(f => fs.existsSync(f));
+if (glossaryPath) {
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const startsWord = (text, term) => term && new RegExp(`(?<![\\p{L}\\p{N}])${esc(term)}`, 'iu').test(text);
+  const byNumber = new Map([...sources].map(([f, src]) => [f.slice(0, 2), src]));
+  const expand = cell => {
+    const out = [];
+    for (const m of cell.matchAll(/§(\d{2})(?:\s*[–—-]\s*§?(\d{2}))?/g)) {
+      for (let n = +m[1]; n <= +(m[2] || m[1]); n++) out.push(String(n).padStart(2, '0'));
+    }
+    return out;
+  };
+  fs.readFileSync(glossaryPath, 'utf8').split(/\r?\n/).forEach((ln, i) => {
+    const row = ln.match(/^\|\s*\*([^|*]+)\*\s*\|([^|]+)\|\s*(§\d{2}[^|]*?)\s*\|\s*$/);
+    if (!row) return;
+    const german = row[1].trim().replace(/^(der|die|das|den|dem|des)\s+/i, '').replace(/[ns]$/i, '');
+    const renderings = row[2].split(/\s*[/,;]\s*/)
+      .map(r => r.replace(/\*\*|\*|\([^)]*\)|\[[^\]]*\]/g, '').trim().replace(/^(the|a|an)\s+/i, '').replace(/s$/i, ''))
+      .filter(Boolean);
+    const missing = expand(row[3]).filter(n => {
+      const text = byNumber.get(n);
+      return text !== undefined && !startsWord(text, german) && !renderings.some(r => startsWord(text, r));
+    });
+    if (missing.length) {
+      advise(path.basename(glossaryPath), `glossary: *${row[1].trim()}* — neither the term nor "${row[2].trim()}" occurs in ${missing.map(n => '§' + n).join(', ')} — line ${i + 1}`);
+    }
+  });
+}
+
+if (md) console.log(`\nmarkdown-it: ${mdFrom}`);
+console.log(`${md ? '' : '\n'}abstract check: ${md ? 'markdown-it (precise)' : 'SKIPPED — markdown-it not resolvable (install it, or run beside the science-of-logic repo)'}`);
 console.log(`cross-reference check: ${md ? 'markdown-it (rendered headings and prose)' : 'SKIPPED — markdown-it not resolvable'}`);
+if (advisories) console.log(`advisories: ${advisories} line(s) marked ? above — read each; they do not fail the run.`);
 if (failures) {
   console.log(`FAIL — ${failures} issue(s) across ${files.length} file(s) in ${path.basename(dir)}/.`);
   process.exit(1);

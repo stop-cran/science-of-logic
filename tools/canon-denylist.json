@@ -14,5 +14,11 @@
   {
     "pattern": "\\[\\*[^\\]]{1,40}\\*\\](?!\\()",
     "message": "German glosses go in parentheses outside the quotation — `the **soul** (*Seele*)` — never in square brackets, which falsely imply the translator supplied the word (§23, §24)"
+  },
+  {
+    "pattern": "\\bthis (corpus|synopsis) (has|had) (itself )?\\w+ (loosely|wrongly|incorrectly|carelessly)|\\bused loosely\\b|\\b(an |the )?(earlier|previous|prior|former) (draft|version|revision|wording)s?\\b|\\bas (originally|first) (written|drafted|stated)\\b|\\bwe (previously|earlier|once) (said|wrote|claimed|stated)\\b",
+    "flags": "i",
+    "advisory": true,
+    "message": "possible repair narration — describe the corpus, do not narrate its repair (REVIEW.md, 'Describe the corpus'); keep only if anchored in content, as a stated change of view (§27 round, 2026-12-15)"
   }
 ]

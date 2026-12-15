@@ -295,7 +295,10 @@ preserve their originals, deduplicate against the recorded baseline, and adjudic
 vote-count. Preserve source limits and reasoned holds. Freeze each repair candidate at a new path;
 never overwrite a snapshot still cited by a report. Have accepted fixes independently rechecked
 at their affected loci, and retain an independent sequential whole-file integration pass across the amended
-argument. Record who performed each pass and rerun the applicable mechanical gates. A new
+argument. The integration pass owns what piecewise repairs miss: transitions, ownership, and every
+summary of an amended claim — the abstract, the README entry, recaps in later sections and the Coda,
+and the inbound reports that `list-inbound.js` lists. In the §27 round (2026-12-15) all three of its
+unique findings were such summaries. Record who performed each pass and rerun the applicable mechanical gates. A new
 substantive insertion still follows the settled-prose rule. Stop when no confirmed
 Blocker/High/Medium remains and accepted repairs are rechecked; do not restart taste rounds.
 An unresolved required source check remains an explicit limit, not a clean certification.
@@ -619,7 +622,12 @@ failure to go on, and §03 was amended to say so. §04 still credited §03 with 
 product of the Understanding" — a claim §03 now explicitly refuses, in a sentence sharing no
 distinctive phrase with anything that had been edited. Phrase-grep cannot find this. **After changing
 what an installment asserts, grep the corpus for its number and read what each citation says it
-holds.**
+holds.** `node tools/list-inbound.js NN` lists every sentence in the other installments, the essays
+and the README that cites §NN or links its file; read each listed sentence against the amended text
+and record in the round record that the list was read. **Grounding, 2026-12-15:** this rule, grounded
+in the same §27/§04 pair, did not stop a later stale report: after §27 came to leave the warrant of
+the impotence-of-nature verdict open, §04:120 still said §27 rejects it, and all three §27 panelists
+found that as a Blocker. A rule that recurs unfollowed gets a tool.
 
 ### Round 10 — §02, with a ripple into §10
 
@@ -774,6 +782,9 @@ that located a qualification by where the exposition would later make it precise
 states the qualification's **content** instead. This had been settled once before, at §26, on the
 same reasoning; two independent confirmations make it standing doctrine. A forward pointer is
 legitimate when it is anchored in content and illegitimate when it narrates the document.
+`check-synopsis.js` prints common narration phrases as advisories. **Grounding, 2026-12-15:** in the
+§27 round the defect recurred twice, in the reviewed text and in the coordinator's repair of it
+("a picture this corpus has itself used loosely"), and only a bounded recheck caught the second.
 
 **Prefer the editing tool to a generated script for edits inside a line.** Every edit this round
 was made directly, which sidestepped the double-encoding trap entirely and — because each
@@ -1043,13 +1054,23 @@ For every Section III installment (NN ≥ 10) it checks:
 - A **README entry** links the file.
 - **Canon denylist** — locked-terminology violations in `tools/canon-denylist.json` fail
   mechanically (e.g. a stray `ℏ`); the installments **and** the README are scanned.
+- **Advisories** (`?` lines) do not fail the run; read each and decide. A denylist rule marked
+  `"advisory": true` flags wording that is usually a defect but can be legitimate in context
+  (common repair-narration phrases). The glossary check flags a row whose §§ column lists an
+  installment in which neither the German term nor its rendering occurs.
 
 Across **all** numbered installments it also checks **cross-reference loci**: an explicit
 `§NN, IV`, `§NN, II.4`, `§NN, II and VIII` or `§NN, III–IV` must name rendered headings that
 exist in installment NN, with Roman labels matched literally and fenced code, HTML comments and
 inline code ignored on both sides. This needs the same parser as the abstract check. Without it
 both checks print `SKIPPED` (the skip alone does not fail the run), so read the receipt: it must show
-`abstract check: markdown-it (precise)` and `cross-reference check: markdown-it …`. The check
+`abstract check: markdown-it (precise)` and `cross-reference check: markdown-it …`. The documented
+`npx -p` command supplies the parser: the checker finds the package npx installed and prints
+`markdown-it: <version> from <path>`. A receipt still showing `SKIPPED` means those two gates did
+not run; fix the environment and rerun rather than reporting PASS. **Grounding, 2026-12-15:** until
+then the documented command never resolved the parser, because npx sets no `NODE_PATH`, so every
+run of it skipped both checks while printing PASS; the §27 panel ran them only because its kickoff
+supplied `NODE_PATH`. The check
 proves only that the heading exists. It does not check other locators (`§NN`, `§§33, 34`,
 `§NN Coda`, the letter in `§04, II.B`) or what the target says: verify those and every claim
 about a sibling against the passage.

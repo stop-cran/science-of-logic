@@ -11,8 +11,9 @@ Introducing a term, look for it here first. Introducing a new one, add a row.
 If the corpus already uses a word other than this table's, that is a defect:
 either the table or the corpus, but not both.
 
-The **§§** column lists the installments in which the gloss actually occurs, so
-every row is checkable against the corpus rather than taken on trust.
+The **§§** column lists the installments in which the term actually occurs — the German
+form or its rendering here — so every row is checkable against the corpus rather than taken on
+trust; `tools/check-synopsis.js` flags a listed installment containing neither.
 
 ---
 

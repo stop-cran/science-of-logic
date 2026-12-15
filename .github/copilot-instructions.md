@@ -252,7 +252,7 @@ Source checking is governed by [Verifying a quotation](#verifying-a-quotation).
   against the process start directory, not the current one. Always pass absolute paths.
 - **`Set-Location` does not persist between tool calls**; each call starts fresh.
 - **`npx` is blocked by execution policy** — use `& npx.cmd`. Checker command:
-  `Set-Location C:\Users\romanko\Documents\science-of-logic; & npx.cmd -y -p markdown-it@14 node tools/check-synopsis.js`
+  `Set-Location <repo root>; & npx.cmd -y -p markdown-it@14 node tools/check-synopsis.js`
 - **After any `create`/`edit`**, re-normalize to CRLF + UTF-8-no-BOM, then re-run the checker.
 - **The `edit` tool has twice duplicated a blank line in `README.md`.** Prefer a PowerShell
   array-splice for that file, and always inspect `git diff` for stray blank lines afterwards.
