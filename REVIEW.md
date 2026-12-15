@@ -622,8 +622,10 @@ failure to go on, and §03 was amended to say so. §04 still credited §03 with 
 product of the Understanding" — a claim §03 now explicitly refuses, in a sentence sharing no
 distinctive phrase with anything that had been edited. Phrase-grep cannot find this. **After changing
 what an installment asserts, grep the corpus for its number and read what each citation says it
-holds.** `node tools/list-inbound.js NN` lists the sentences in the other installments, the essays
-and the README that cite §NN or link its file; read each listed sentence against the amended text
+holds.** `npx -y -p markdown-it@14 node tools/list-inbound.js NN` lists the sentences in the other
+installments, the essays and the README that cite §NN or link its file, reading each document
+with the gate's parser (so wrapped citations, block quotes, table cells and reference-style
+links are read as rendered, and code, comments and image alt text are not); read each listed sentence against the amended text
 and record in the round record that the list was read. It is a candidate list, not a proof of
 coverage: it skips a § number directly after a known source title (*SL*, *Enc.*, …; extend its
 `SOURCE_TITLES` when a new source is cited by number), keeps one after a German gloss
@@ -1073,10 +1075,11 @@ For every numbered installment it checks:
 repair-narration rule matches the corpus or "we" as the subject of a loose, wrong or earlier
 wording, and a free-standing "an earlier draft". It is a heuristic: it misses other phrasings and
 can flag a sentence about someone else's draft or misreading, so read each hit. The glossary
-check reads each table whose third column is `§§`, splits a row into its German forms and
-renderings, and flags a listed installment in which none occurs as a whole word (a short
-inflectional ending allowed), a listed number that is not an installment, a §§ item that is not
-`§NN` or an ascending `§NN–§MM`, and a row without three cells. The parser check flags a
+check reads the glossary with the parser; in each table whose third header cell is `§§` it splits
+a row into its German forms and renderings and flags a listed installment in which none occurs as
+a whole word (a short inflectional ending allowed), a listed number that is not an installment, a
+§§ item that is not `§NN` or an ascending `§NN–§MM`, and a source row whose cell count differs
+from the header. Without the parser it prints `glossary check: SKIPPED`. The parser check flags a
 `markdown-it` that is not the pinned major 14.
 
 Across **all** numbered installments it also checks **cross-reference loci**: an explicit
@@ -1087,7 +1090,7 @@ both checks print `SKIPPED` (the skip alone does not fail the run), so read the 
 `abstract check: markdown-it (precise)` and `cross-reference check: markdown-it …`. The documented
 `npx -p` command supplies the parser: the checker tries the package npx installed first, then a
 local or `NODE_PATH` install, then the sibling repo, and prints the one selected as
-`markdown-it: <version> from <path>`. A receipt still showing `SKIPPED` means those two gates did
+`markdown-it: <version> from <path>`. A receipt still showing `SKIPPED` means those gates did
 not run; fix the environment and rerun rather than reporting PASS. **Grounding, 2026-12-15:** until
 then the checker could not see the package npx installed, because npx sets no `NODE_PATH`; with no
 other install resolvable, as in this checkout, the documented command skipped both checks while

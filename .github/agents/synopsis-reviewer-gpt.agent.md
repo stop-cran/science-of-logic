@@ -29,7 +29,7 @@ Operating rules:
   coordinator's adjudication before recording your own findings. Label later bounded rechecks.
 - **Run the mechanical checker first** and read its output:
   `npx -y -p markdown-it@14 node tools/check-synopsis.js`. Treat any failure as a Blocker. A
-  `SKIPPED` parser line means two gates did not run: report that, not a pass. Read each `?` advisory.
+  `SKIPPED` parser line means a gate did not run: report that, not a pass. Read each `?` advisory.
 - Review the **current** file. When a previous version exists, diff against it
   (`git --no-pager diff --word-diff=plain <prev>..HEAD -- <file>`) so you never critique a stale
   snapshot.

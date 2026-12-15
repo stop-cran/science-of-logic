@@ -74,7 +74,7 @@ const sources = new Map();
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // README link targets. With the parser, every rendered link (inline or reference-style; not one
-// inside a comment or code) is collected, its destination decoded and stripped of "./" and any
+// inside a comment, code or an image's alt text) is collected, its destination decoded and stripped of "./" and any
 // fragment. Without it, a textual inline link "](dir/file.md…)" is accepted as an approximation.
 const normLink = h => {
   let d = h.split('#')[0].replace(/^\.\//, '');
@@ -85,7 +85,7 @@ const readmeLinks = new Set();
 if (md && readme) {
   const walk = tokens => tokens.forEach(t => {
     if (t.type === 'link_open') readmeLinks.add(normLink(t.attrGet('href') || ''));
-    if (t.children) walk(t.children);
+    if (t.children && t.type !== 'image') walk(t.children); // an image's alt text renders no link
   });
   walk(md.parse(readme, {}));
 }
@@ -289,19 +289,24 @@ if (md) {
 if (readme) scanCanon('README.md', readme);
 
 // 7. Glossary §§ column (advisory). GLOSSARY.md: the §§ column lists the installments in which
-//    the term occurs, as the German form or its rendering. Each cell is split into alternatives
-//    at "/" (renderings also at "," or ";"); markup, brackets and a leading article are removed.
-//    An alternative occurs when it stands as a whole word, allowing a short inflectional ending
-//    (so "unit" does not match "unity", nor "unrest" "unrestricted"). This is a heuristic: a
-//    listed installment containing no alternative is printed for a reader. Unlisted occurrences
-//    are not, because renderings are common English words and the column is not an exhaustive
-//    index. The rows checked are those of each table whose header's third column is "§§"; in
-//    them a §§ cell must be a comma-separated list of "§NN" or ascending "§NN–§MM" items, and a
-//    row must have three cells. A cell or row that breaks this, and a listed number that is not
-//    an installment, are printed too. The Russian glossary has no §§ column and is not checked.
+//    the term occurs, as the German form or its rendering. The glossary is read with markdown-it;
+//    the tables checked are those whose third header cell is "§§". Each row is split into
+//    alternatives at "/" (renderings also at "," or ";"); markup, brackets and a leading article
+//    are removed. An alternative occurs when it stands as a whole word, allowing a short
+//    inflectional ending (so "unit" does not match "unity", nor "unrest" "unrestricted"). This is
+//    a heuristic: a listed installment containing no alternative is printed for a reader.
+//    Unlisted occurrences are not, because renderings are common English words and the column is
+//    not an exhaustive index. A §§ item that is not "§NN" or an ascending "§NN–§MM", a listed
+//    number that is not an installment, and a source row whose cell count differs from the header
+//    are printed too. Without the parser the check is skipped. The Russian glossary has no §§
+//    column, so none of its tables is checked.
 const glossaryPath = ['GLOSSARY.md', 'ГЛОССАРИЙ.md'].map(f => path.join(repo, f)).find(f => fs.existsSync(f));
-if (glossaryPath) {
+let glossaryTables = null;
+if (glossaryPath && md) {
+  glossaryTables = 0;
   const gname = path.basename(glossaryPath);
+  const gsrc = fs.readFileSync(glossaryPath, 'utf8');
+  const glines = gsrc.split(/\r?\n/);
   const ENDING = '(?:s|es|n|en|e|er|ern|em|d|ed|ing|ings)?';
   const occurs = (text, term) => {
     const forms = [...new Set([term, term.length > 4 ? term.replace(/s$/i, '') : term])].map(esc).join('|');
@@ -310,38 +315,57 @@ if (glossaryPath) {
   const clean = t => t.replace(/\*\*|\*|_|`|\([^)]*\)|\[[^\]]*\]/g, '').trim()
     .replace(/^(?:der|die|das|den|dem|des|the|a|an)\s+/i, '').trim();
   const byNumber = new Map([...sources].map(([f, src]) => [f.slice(0, 2), src.replace(/\*\*|\*/g, '')]));
-  const cellsOf = ln => ln.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+  const rawCells = ln => ln.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/);
   const ITEM = /^§\s?(\d{2})(?:\s*[–—-]\s*§?\s?(\d{2}))?$/;
-  let inTable = false;
-  fs.readFileSync(glossaryPath, 'utf8').split(/\r?\n/).forEach((ln, i) => {
-    if (!/^\s*\|/.test(ln)) { inTable = false; return; }
-    const cells = cellsOf(ln);
-    if (!inTable) { inTable = cells.length === 3 && cells[2] === '§§'; return; }
-    if (cells.every(c => /^:?-{3,}:?$/.test(c))) return;
-    if (cells.length !== 3) {
-      advise(gname, `glossary: row in a §§ table does not have three cells — line ${i + 1}`);
-      return;
+  const tokens = md.parse(gsrc, {});
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].type !== 'table_open') continue;
+    let j = i;
+    let header = null;
+    let inHead = false;
+    let row = null;
+    const body = [];
+    for (; tokens[j].type !== 'table_close'; j++) {
+      const t = tokens[j];
+      if (t.type === 'thead_open') inHead = true;
+      if (t.type === 'thead_close') inHead = false;
+      if (t.type === 'tr_open') {
+        row = { line: t.map[0] + 1, cells: [] };
+        if (inHead) header = row; else body.push(row);
+      }
+      if (t.type === 'inline' && row) row.cells.push(t.content.trim());
     }
-    const listed = [];
-    const bad = [];
-    for (const item of cells[2].split(/\s*,\s*/)) {
-      const m = ITEM.exec(item);
-      if (!m || (m[2] && +m[2] < +m[1])) { bad.push(item || '(empty)'); continue; }
-      for (let n = +m[1]; n <= +(m[2] || m[1]); n++) listed.push(String(n).padStart(2, '0'));
+    i = j;
+    if (!header || clean(header.cells[2] || '') !== '§§') continue;
+    glossaryTables++;
+    for (const r of body) {
+      const ln = r.line;
+      const width = rawCells(glines[ln - 1] || '').length;
+      if (width !== header.cells.length) {
+        advise(gname, `glossary: row has ${width} cells, the header ${header.cells.length} — line ${ln}`);
+      }
+      const [german = '', rendering = '', cell = ''] = r.cells;
+      const listed = [];
+      const bad = [];
+      for (const item of cell.split(/\s*,\s*/)) {
+        const m = ITEM.exec(item);
+        if (!m || (m[2] && +m[2] < +m[1])) { bad.push(item || '(empty)'); continue; }
+        for (let n = +m[1]; n <= +(m[2] || m[1]); n++) listed.push(String(n).padStart(2, '0'));
+      }
+      if (bad.length) {
+        advise(gname, `glossary: §§ cell "${cell}" has items that are not "§NN" or an ascending range: ${bad.join(' | ')} — line ${ln}`);
+      }
+      const unknown = listed.filter(n => !byNumber.has(n));
+      if (unknown.length) {
+        advise(gname, `glossary: §§ cell lists ${unknown.map(n => '§' + n).join(', ')}, which is not an installment — line ${ln}`);
+      }
+      const alternatives = german.split('/').concat(rendering.split(/[/,;]/)).map(clean).filter(Boolean);
+      const missing = listed.filter(n => byNumber.has(n) && !alternatives.some(a => occurs(byNumber.get(n), a)));
+      if (missing.length) {
+        advise(gname, `glossary: neither "${german}" nor "${rendering}" occurs in ${missing.map(n => '§' + n).join(', ')} — line ${ln}`);
+      }
     }
-    if (bad.length) {
-      advise(gname, `glossary: §§ cell "${cells[2]}" has items that are not "§NN" or an ascending range: ${bad.join(' | ')} — line ${i + 1}`);
-    }
-    const unknown = listed.filter(n => !byNumber.has(n));
-    if (unknown.length) {
-      advise(gname, `glossary: §§ cell lists ${unknown.map(n => '§' + n).join(', ')}, which is not an installment — line ${i + 1}`);
-    }
-    const alternatives = cells[0].split('/').concat(cells[1].split(/[/,;]/)).map(clean).filter(Boolean);
-    const missing = listed.filter(n => byNumber.has(n) && !alternatives.some(a => occurs(byNumber.get(n), a)));
-    if (missing.length) {
-      advise(gname, `glossary: neither "${cells[0]}" nor "${cells[1]}" occurs in ${missing.map(n => '§' + n).join(', ')} — line ${i + 1}`);
-    }
-  });
+  }
 }
 
 if (md && !/^14\./.test(mdVersion || '')) {
@@ -351,9 +375,10 @@ if (md && !/^14\./.test(mdVersion || '')) {
 if (md) console.log(`\nmarkdown-it: ${mdFrom}`);
 console.log(`${md ? '' : '\n'}abstract check: ${md ? 'markdown-it (precise)' : 'SKIPPED — markdown-it not resolvable (install it, or run beside the science-of-logic repo)'}`);
 console.log(`cross-reference check: ${md ? 'markdown-it (rendered headings and prose)' : 'SKIPPED — markdown-it not resolvable'}`);
+if (glossaryPath) console.log(`glossary check: ${md ? `markdown-it (${glossaryTables} §§ table(s) in ${path.basename(glossaryPath)})` : 'SKIPPED — markdown-it not resolvable'}`);
 if (advisories) console.log(`advisories: ${advisories} line(s) marked ? above — read each; they do not fail the run.`);
 if (failures) {
   console.log(`FAIL — ${failures} issue(s) across ${files.length} file(s) in ${path.basename(dir)}/.`);
   process.exit(1);
 }
-console.log(`PASS — ${files.length} file(s) in ${path.basename(dir)}/ passed all ${md ? '' : 'executed '}mechanical gates${md ? '' : ' (the abstract and cross-reference checks did NOT run)'}.`);
+console.log(`PASS — ${files.length} file(s) in ${path.basename(dir)}/ passed all ${md ? '' : 'executed '}mechanical gates${md ? '' : ' (the abstract, cross-reference and glossary checks did NOT run)'}.`);
