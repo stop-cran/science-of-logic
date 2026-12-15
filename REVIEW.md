@@ -1061,19 +1061,23 @@ For every Section III installment (NN ≥ 10) it checks:
 For every numbered installment it checks:
 
 - **No LaTeX math** (`$…$`, `\(…\)`) — math is italic-plain.
-- A **README entry** links the file: a Markdown link to `synopsis/NN-….md`. A bare file name in
-  prose does not count, and a missing README fails every installment.
+- A **README entry** links the file: a rendered Markdown link, inline or reference-style, to
+  `synopsis/NN-….md`. A bare file name, or a link inside an HTML comment or code, does not count,
+  and a missing README fails every installment. Without the parser a textual inline-link match is
+  used instead.
 - **Canon denylist** — locked-terminology violations in `tools/canon-denylist.json` fail
   mechanically (e.g. a stray `ℏ`); the installments **and** the README are scanned.
 
 **Advisories** (`?` lines) do not fail the run; read each and decide. A denylist rule marked
 `"advisory": true` flags wording that is usually a defect but can be legitimate in context: the
 repair-narration rule matches the corpus or "we" as the subject of a loose, wrong or earlier
-wording, and an earlier draft, not Hegel's own edition history. It is a heuristic and misses
-other phrasings. The glossary check splits each row into its German forms and renderings and
-flags a listed installment in which none occurs as a whole word (a short inflectional ending
-allowed), a listed number that is not an installment, and a §§ cell or row it cannot read. The
-parser check flags a `markdown-it` that is not the pinned major 14.
+wording, and a free-standing "an earlier draft". It is a heuristic: it misses other phrasings and
+can flag a sentence about someone else's draft or misreading, so read each hit. The glossary
+check reads each table whose third column is `§§`, splits a row into its German forms and
+renderings, and flags a listed installment in which none occurs as a whole word (a short
+inflectional ending allowed), a listed number that is not an installment, a §§ item that is not
+`§NN` or an ascending `§NN–§MM`, and a row without three cells. The parser check flags a
+`markdown-it` that is not the pinned major 14.
 
 Across **all** numbered installments it also checks **cross-reference loci**: an explicit
 `§NN, IV`, `§NN, II.4`, `§NN, II and VIII` or `§NN, III–IV` must name rendered headings that

@@ -10,9 +10,12 @@
 // "§§NN–MM" ranges and "§§NN, MM" lists) or links NN's file, with file and line. It cannot tell
 // whether a report is still true; a reader must check each one against the amended text.
 //
-// It is a candidate list, not a proof of coverage. Sentences are read per paragraph, so a
-// citation wrapped across lines is still found; the line shown is where the citation starts.
-// Links count when an inline or reference-style destination resolves to NN's file. A § number
+// It is a candidate list, not a proof of coverage. Sentences are read per paragraph (block quotes
+// with their ">" removed), so a citation wrapped across lines is still found; the line shown is
+// where the sentence's earliest citation or link starts. Links count when the destination of an
+// inline link, or of a full, collapsed or shortcut reference ("[t][ref]", "[t][]", "[t]") whose
+// definition may put its destination on the next line, resolves to NN's file or names a
+// "NN-….md" in a synopsis/ or конспект/ directory (a repository URL, or a broken relative link). A § number
 // directly preceded by a known source title, such as "*SL* §86", "*Enc.* §79" or
 // "*Philosophy of Nature*, §250", cites that work and is skipped; any other italic before §
 // (a German gloss such as "*Schein*, §20") is kept. Add a title to SOURCE_TITLES when a new
@@ -79,26 +82,40 @@ const citesTarget = group => {
   return false;
 };
 
+// A destination cites NN when it resolves to NN's file, or when it names a file "NN-….md" in a
+// synopsis/ or конспект/ directory: an absolute repository URL (including the sibling repo's
+// counterpart) or a broken relative link still reports what NN says.
+const ownNameRe = new RegExp(`^${target}-[^/]*\\.md$`, 'iu');
 const resolvesToOwn = (dest, file) => {
-  if (!ownPath || /^[a-z][a-z0-9+.-]*:/i.test(dest)) return false;
-  let d = dest.replace(/^<|>$/g, '').split('#')[0];
+  let d = dest.replace(/^<|>$/g, '').split('#')[0].split('?')[0];
   if (!d) return false;
   try { d = decodeURI(d); } catch { /* keep raw */ }
+  const parts = d.split(/[\\/]/);
+  if (ownNameRe.test(parts[parts.length - 1]) && /^(synopsis|конспект)$/iu.test(parts[parts.length - 2] || '')) return true;
+  if (!ownPath || /^[a-z][a-z0-9+.-]*:/i.test(d)) return false;
   return path.resolve(path.dirname(file), d).toLowerCase() === ownPath;
 };
 const inlineLinkRe = /\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/gu;
-const refUseRe = /\[([^\]]+)\]\[([^\]]*)\]/gu;
-const refDefRe = /^\s{0,3}\[([^\]]+)\]:\s*(<[^>]*>|\S+)/u;
+const refUseRe = /\[([^\]]+)\]\[([^\]]*)\]|\[([^\]]+)\](?![[(:])/gu;
+const refDefRe = /^\s{0,3}\[([^\]]+)\]:\s*(<[^>]*>|\S+)?\s*$|^\s{0,3}\[([^\]]+)\]:\s*(<[^>]*>|\S+)\s/u;
 
-// A paragraph is a run of non-blank lines; headings, table rows and list items start new ones.
-const startsBlock = line => /^\s*(#{1,6}\s|\||[-*+]\s|\d{1,3}[.)]\s|>|```|~~~)/.test(line);
+// A paragraph is a run of non-blank lines. Headings, table rows, fences and bullet items start a
+// new one; an ordered item does so only as "1." or inside a list, as in CommonMark, so a wrapped
+// "27." continues the sentence. Block-quote lines are read without their ">" markers.
 const paragraphsOf = lines => {
   const out = [];
   let cur = null;
-  lines.forEach((line, i) => {
+  lines.forEach((raw, i) => {
+    const quoted = /^\s*>/.test(raw);
+    const line = raw.replace(/^\s*(?:>\s?)+/, '');
     if (!line.trim()) { cur = null; return; }
-    if (!cur || startsBlock(line) || /^\s*\|/.test(cur.lines[cur.lines.length - 1].text)) {
-      cur = { lines: [] };
+    const ordered = /^\s*(\d{1,3})[.)]\s/.exec(line);
+    const item = /^\s*[-*+]\s/.test(line) || !!ordered;
+    const startsNew = !cur || cur.quoted !== quoted || /^\s*(#{1,6}\s|\||```|~~~)/.test(line)
+      || /^\s*\|/.test(cur.lines[cur.lines.length - 1].text)
+      || (item && (cur.list || /^\s*[-*+]\s/.test(line) || +ordered[1] === 1));
+    if (startsNew) {
+      cur = { lines: [], quoted, list: item };
       out.push(cur);
     }
     cur.lines.push({ no: i + 1, text: line.trim() });
@@ -133,28 +150,29 @@ let count = 0;
 for (const [label, file] of inputs) {
   const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
   const refDefs = new Map();
-  for (const line of lines) {
+  lines.forEach((line, i) => {
     const m = refDefRe.exec(line);
-    if (m) refDefs.set(m[1].trim().toLowerCase(), m[2]);
-  }
+    if (!m) return;
+    const label = (m[1] || m[3]).trim().toLowerCase();
+    const dest = m[2] || m[4] || ((lines[i + 1] || '').trim().split(/\s+/)[0] || '');
+    if (dest && !refDefs.has(label)) refDefs.set(label, dest);
+  });
   for (const para of paragraphsOf(lines)) {
     for (const [offset, sentence] of sentencesOf(para.text)) {
-      let at = -1;
+      if (refDefRe.test(sentence)) continue;
+      const offsets = [];
       for (const m of sentence.matchAll(inlineLinkRe)) {
-        if (resolvesToOwn(m[1], file)) { at = m.index; break; }
+        if (resolvesToOwn(m[1], file)) offsets.push(Math.max(0, sentence.lastIndexOf('[', m.index)));
       }
-      if (at < 0) {
-        for (const m of sentence.matchAll(refUseRe)) {
-          const dest = refDefs.get((m[2] || m[1]).trim().toLowerCase());
-          if (dest && resolvesToOwn(dest, file)) { at = m.index; break; }
-        }
+      for (const m of sentence.matchAll(refUseRe)) {
+        const label = m[3] !== undefined ? m[3] : (m[2] || m[1]);
+        const dest = refDefs.get(label.trim().toLowerCase());
+        if (dest && resolvesToOwn(dest, file)) offsets.push(m.index);
       }
-      if (at < 0) {
-        for (const m of sentence.matchAll(groupRe)) {
-          if (isSourceTitle(sentence.slice(0, m.index))) continue;
-          if (citesTarget(m[1])) { at = m.index; break; }
-        }
+      for (const m of sentence.matchAll(groupRe)) {
+        if (!isSourceTitle(sentence.slice(0, m.index)) && citesTarget(m[1])) offsets.push(m.index);
       }
+      const at = offsets.length ? Math.min(...offsets) : -1;
       if (at >= 0) {
         console.log(`${label}:${para.lineAt(offset + at)}: ${sentence.trim()}`);
         count++;

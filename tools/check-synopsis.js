@@ -56,7 +56,7 @@ let denyRules = [];
 if (fs.existsSync(denyPath)) {
   try {
     denyRules = JSON.parse(fs.readFileSync(denyPath, 'utf8'))
-      .map(r => ({ re: new RegExp(r.pattern, (r.flags || '').replace(/[gy]/g, '')), message: r.message, advisory: r.advisory === true }));
+      .map(r => ({ re: new RegExp(r.pattern, r.flags || ''), message: r.message, advisory: r.advisory === true }));
   } catch (e) {
     console.error('canon-denylist.json could not be parsed:', e.message);
     process.exit(1);
@@ -73,12 +73,35 @@ const advise = (file, msg) => { console.log(`  ? ${file}: ${msg}`); advisories++
 const sources = new Map();
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// README link targets. With the parser, every rendered link (inline or reference-style; not one
+// inside a comment or code) is collected, its destination decoded and stripped of "./" and any
+// fragment. Without it, a textual inline link "](dir/file.md…)" is accepted as an approximation.
+const normLink = h => {
+  let d = h.split('#')[0].replace(/^\.\//, '');
+  try { d = decodeURI(d); } catch { /* keep raw */ }
+  return d.normalize('NFC');
+};
+const readmeLinks = new Set();
+if (md && readme) {
+  const walk = tokens => tokens.forEach(t => {
+    if (t.type === 'link_open') readmeLinks.add(normLink(t.attrGet('href') || ''));
+    if (t.children) walk(t.children);
+  });
+  walk(md.parse(readme, {}));
+}
+const readmeLinksTo = f => {
+  const target = `${path.basename(dir)}/${f}`.normalize('NFC');
+  if (md) return readmeLinks.has(target);
+  return new RegExp(`\\]\\(\\s*<?(?:\\./)?${esc(path.basename(dir))}/${esc(f)}(?:#[^)\\s>]*)?>?(?:\\s+(?:"[^"]*"|'[^']*'))?\\s*\\)`, 'u').test(readme);
+};
+
 // Scan a source string line-by-line against the canon denylist; report under `label`.
 const scanCanon = (label, text) => {
   const lines = text.split(/\r?\n/);
   for (const rule of denyRules) {
     const report = rule.advisory ? advise : fail;
     lines.forEach((ln, i) => {
+      rule.re.lastIndex = 0; // a "g" or "y" rule is stateful; each line is tested from its start
       if (rule.re.test(ln)) report(label, `${rule.advisory ? 'advisory' : 'canon'}: ${rule.message} — line ${i + 1}`);
     });
   }
@@ -156,8 +179,7 @@ for (const f of files) {
 
   // 4. README has an entry linking this file: a Markdown link whose destination is this file in
   //    the installment directory. A bare file name in prose does not count.
-  const linkTo = new RegExp(`\\]\\(\\s*<?(?:\\./)?${esc(path.basename(dir))}/${esc(f)}(?:#[^)\\s>]*)?>?(?:\\s+"[^"]*")?\\s*\\)`, 'u');
-  if (!linkTo.test(readme)) {
+  if (!readmeLinksTo(f)) {
     fail(f, readme ? 'no README entry links this file' : 'README.md is missing or empty, so no entry links this file');
   }
 
@@ -273,9 +295,10 @@ if (readme) scanCanon('README.md', readme);
 //    (so "unit" does not match "unity", nor "unrest" "unrestricted"). This is a heuristic: a
 //    listed installment containing no alternative is printed for a reader. Unlisted occurrences
 //    are not, because renderings are common English words and the column is not an exhaustive
-//    index. A listed number that is not an installment, cell text that is not a § list, and a
-//    §-bearing table row that is not three cells are printed too. Rows without a §§ column (the
-//    Russian glossary) are not checked.
+//    index. The rows checked are those of each table whose header's third column is "§§"; in
+//    them a §§ cell must be a comma-separated list of "§NN" or ascending "§NN–§MM" items, and a
+//    row must have three cells. A cell or row that breaks this, and a listed number that is not
+//    an installment, are printed too. The Russian glossary has no §§ column and is not checked.
 const glossaryPath = ['GLOSSARY.md', 'ГЛОССАРИЙ.md'].map(f => path.join(repo, f)).find(f => fs.existsSync(f));
 if (glossaryPath) {
   const gname = path.basename(glossaryPath);
@@ -287,21 +310,27 @@ if (glossaryPath) {
   const clean = t => t.replace(/\*\*|\*|_|`|\([^)]*\)|\[[^\]]*\]/g, '').trim()
     .replace(/^(?:der|die|das|den|dem|des|the|a|an)\s+/i, '').trim();
   const byNumber = new Map([...sources].map(([f, src]) => [f.slice(0, 2), src.replace(/\*\*|\*/g, '')]));
-  const SECTION = /§\s?(\d{2})(?:\s*[–—-]\s*§?(\d{2}))?/g;
-  const isRussianTable = /ГЛОССАРИЙ/.test(gname);
+  const cellsOf = ln => ln.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+  const ITEM = /^§\s?(\d{2})(?:\s*[–—-]\s*§?\s?(\d{2}))?$/;
+  let inTable = false;
   fs.readFileSync(glossaryPath, 'utf8').split(/\r?\n/).forEach((ln, i) => {
-    if (isRussianTable || !/^\|/.test(ln) || !/§\s?\d{2}/.test(ln)) return;
-    const cells = ln.replace(/^\|/, '').replace(/\|\s*$/, '').split('|').map(c => c.trim());
-    if (cells.length !== 3 || !/^§/.test(cells[2])) {
-      advise(gname, `glossary: §-bearing row not read as | German | rendering | §§ | — line ${i + 1}`);
+    if (!/^\s*\|/.test(ln)) { inTable = false; return; }
+    const cells = cellsOf(ln);
+    if (!inTable) { inTable = cells.length === 3 && cells[2] === '§§'; return; }
+    if (cells.every(c => /^:?-{3,}:?$/.test(c))) return;
+    if (cells.length !== 3) {
+      advise(gname, `glossary: row in a §§ table does not have three cells — line ${i + 1}`);
       return;
     }
     const listed = [];
-    for (const m of cells[2].matchAll(SECTION)) {
+    const bad = [];
+    for (const item of cells[2].split(/\s*,\s*/)) {
+      const m = ITEM.exec(item);
+      if (!m || (m[2] && +m[2] < +m[1])) { bad.push(item || '(empty)'); continue; }
       for (let n = +m[1]; n <= +(m[2] || m[1]); n++) listed.push(String(n).padStart(2, '0'));
     }
-    if (cells[2].replace(SECTION, '').replace(/[,;\s]|\band\b/g, '')) {
-      advise(gname, `glossary: §§ cell "${cells[2]}" has text that is not a § list — line ${i + 1}`);
+    if (bad.length) {
+      advise(gname, `glossary: §§ cell "${cells[2]}" has items that are not "§NN" or an ascending range: ${bad.join(' | ')} — line ${i + 1}`);
     }
     const unknown = listed.filter(n => !byNumber.has(n));
     if (unknown.length) {
