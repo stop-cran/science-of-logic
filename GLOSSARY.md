@@ -46,14 +46,14 @@ glosses are **square**-bracketed.
 | *das Dialektische* | the dialectical, or negatively-rational, side | §03 |
 | *das Spekulative* | the speculative, or positively-rational, side | §03 |
 | *Aufhebung* / *aufgehoben* | sublation / sublated | §02, §19 |
-| *Übergehen* | passing-over | §06, §07, §09, §14, §17–§20 |
-| *Scheinen* | shining-into | §06–§09, §17–§20, §23, §24 |
+| *Übergehen* | passing-over | §06, §07, §09, §14, §17–§20, §27 |
+| *Scheinen* | shining-into | §06–§09, §17–§20, §23, §24, §27 |
 | *Entwicklung* | developing-out-of | §06, §08 |
 | *Anderssein* | otherness | §04 |
 | *an und für sich* | in and for itself | §04 |
 | *Allgemeines* | the universal | §09 |
 | *Besonderes* | the particular | §09 |
-| *Einzelnes* | the singular | §09 |
+| *Einzelnes* | the singular | §09, §26, §27 |
 | *Erkennen* | cognition | §09, §34 |
 | *entlässt sich frei* | freely releases itself | §09, §35 |
 
@@ -177,7 +177,7 @@ to a different argument; inside the quantum chapters, *Einheit* is the unit.
 | *Substanz* | substance | §26 |
 | *Akzidenzen* | accidents | §26 |
 | *Aktuosität* | actuosity | §26 |
-| *absolute Macht* | absolute power | §26 |
+| *absolute Macht* | absolute power | §26, §27 |
 | *Gewalt* | violence | §26, §27, §30 |
 | *Kausalität* | causality | §24, §25, §26 |
 | *erlischt* | is extinguished | §26 |
@@ -195,10 +195,12 @@ turns on substance exercising *power* over its accidents without *Kraft*.
 
 | German | Our prose | §§ |
 |---|---|---|
-| *Begriff* | Concept | §19, §24, §25 |
+| *Begriff* | Concept | §19, §24, §25, §27 |
 | *Begriffslogik* | Doctrine of the Concept | §09 |
+| *begrifflos* | conceptless | §27 |
 | *Merkmal* | mark | §27, §34 |
 | *Ohnmacht der Natur* | the impotence of nature | §27 |
+| *Seele* | soul | §27 |
 | *Urteil* | judgment | §27, §28 |
 | *Ur-Teil* | original division | §09, §26, §27, §28 |
 | *Teilung* | division | §28 |
