@@ -46,7 +46,7 @@ glosses are **square**-bracketed.
 | *das Verständige* | the understanding-side | §03, §06 |
 | *das Dialektische* | the dialectical, or negatively-rational, side | §03 |
 | *das Spekulative* | the speculative, or positively-rational, side | §03 |
-| *Aufhebung* / *aufgehoben* | sublation / sublated | §02, §19 |
+| *Aufhebung* / *aufgehoben* | sublation / sublated | §02, §10, §19 |
 | *Übergehen* | passing-over | §06, §07, §09, §14, §17–§20, §27 |
 | *Scheinen* | shining-into | §06–§09, §17–§20, §23, §24, §27 |
 | *Entwicklung* | developing-out-of | §06, §08 |
@@ -69,8 +69,10 @@ a generic "becomes".
 
 | German | Our prose | §§ |
 |---|---|---|
+| *Werden* | Becoming | §02, §03, §07, §10, §11 |
 | *Entstehen* | coming-to-be | §10 |
-| *Dasein* | determinate being | §02, §07, §23, §25 |
+| *Vergehen* | ceasing-to-be | §02, §10 |
+| *Dasein* | determinate being | §02, §07, §10, §23, §25 |
 | *Etwas* | Something | §11 |
 | *das Andere* | the Other | §11 |
 | *Ansichsein* | being-in-itself | §11, §12 |
