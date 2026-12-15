@@ -4,7 +4,8 @@
 // Exit 0 = all gates green, 1 = at least one failure.
 //
 // Strict gates (single-<em> abstract, ## I. … ## Coda/Кода) apply to Section III
-// installments only (NN >= 10). Universal gates (no-LaTeX math, README entry) apply to all.
+// installments only (NN >= 10). Universal gates (no-LaTeX math, README entry, cross-reference
+// loci) apply to all.
 
 const fs = require('fs');
 const path = require('path');
@@ -49,6 +50,8 @@ const files = fs.readdirSync(dir).filter(f => /^\d+.*\.md$/.test(f)).sort();
 let failures = 0;
 const fail = (file, msg) => { console.log(`  ✗ ${file}: ${msg}`); failures++; };
 
+const sources = new Map();
+
 // Scan a source string line-by-line against the canon denylist; report under `label`.
 const scanCanon = (label, text) => {
   const lines = text.split(/\r?\n/);
@@ -61,6 +64,7 @@ for (const f of files) {
   const nn = parseInt(f, 10);
   const sectionIII = nn >= 10;
   const src = fs.readFileSync(path.join(dir, f), 'utf8');
+  sources.set(f, src);
   const html = md ? md.render(src) : null;
 
   // --- Strict gates (Section III only) ---
@@ -118,12 +122,111 @@ for (const f of files) {
   scanCanon(f, src);
 }
 
+// 6. Cross-reference loci. "§NN, IV", "§NN, II.4", "§NN, II and VIII" and "§NN, III–IV" must name
+//    headings that exist in installment NN: a rendered "## IV." heading, and for "II.4" a rendered
+//    "### 4." under "## II.". Labels are matched literally, so "IIV" is not "III". Headings and
+//    citing prose are both read as visible text from the parsed document, so fenced code, inline
+//    code and HTML comments neither supply nor hide a locus, and a soft line break does not split
+//    one. This proves only that the target heading exists, not that the target says what the
+//    citing prose claims; that needs a reader. Other forms ("§NN", "§§33, 34", "§NN Coda") and
+//    the letter in "§NN, II.B" (its Roman part is checked) are not. Needs markdown-it; skipped
+//    with a warning, like the abstract gate, if absent.
+if (md) {
+  // Visible text of an inline token. Code and images become a barrier (NUL), HTML comments and
+  // other inline tags vanish without breaking the text around them, breaks read as spaces.
+  // Raw <code>/<kbd>/<samp>/<tt>/<pre> and <img> are treated like their Markdown spellings; any
+  // other raw inline HTML is read as invisible formatting. `marks` are the text offsets at which
+  // a source line starts; `exact` is false when a skipped span may have hidden line breaks.
+  const visible = (t) => {
+    let text = '';
+    const marks = [];
+    let exact = true;
+    let rawCode = 0;
+    for (const c of t.children || []) {
+      if (c.type === 'html_inline') {
+        // Exact tag names only: a custom element such as <code-note> is ordinary formatting.
+        if (/^<(?:code|kbd|samp|tt|pre)(?=[\s/>])/i.test(c.content)) { rawCode++; text += '\u0000'; exact = false; }
+        else if (/^<\/(?:code|kbd|samp|tt|pre)(?=[\s/>])/i.test(c.content)) rawCode = Math.max(0, rawCode - 1);
+        else if (/^<img(?=[\s/>])/i.test(c.content)) { text += '\u0000'; exact = false; }
+        else {
+          if (/^<br(?=[\s/>])/i.test(c.content)) text += ' ';
+          for (const _ of c.content.match(/\n/g) || []) marks.push(text.length);
+        }
+      } else if (c.type === 'softbreak' || c.type === 'hardbreak') {
+        if (!rawCode) text += ' ';
+        marks.push(text.length);
+      } else if (rawCode) continue;
+      else if (c.type === 'text' || c.type === 'text_special') text += c.content;
+      else if (c.type === 'code_inline' || c.type === 'image') { text += '\u0000'; exact = false; }
+    }
+    return { text, marks, exact };
+  };
+
+  const headingIndex = new Map();
+  for (const [f, src] of sources) {
+    const sections = new Map(); // Roman label -> numbered "### n." subsections
+    let cur = null;
+    const tokens = md.parse(src, {});
+    tokens.forEach((t, i) => {
+      if (t.type !== 'heading_open') return;
+      const text = visible(tokens[i + 1]).text.trim();
+      if (t.tag === 'h1' || t.tag === 'h2') {
+        const label = (text.match(/^([IVX]+)\.(?:\s|$)/) || [])[1];
+        cur = null;
+        if (t.tag === 'h2' && label) {
+          cur = sections.get(label) || new Set();
+          sections.set(label, cur);
+        }
+      } else if (t.tag === 'h3' && cur) {
+        const n = text.match(/^(\d+)\.(?:\s|$)/);
+        if (n) cur.add(parseInt(n[1], 10));
+      }
+    });
+    headingIndex.set(parseInt(f, 10), sections);
+  }
+
+  // A locus must be a whole token: not the start of a word (or of "II.4x"), and not "X" in "X-rays".
+  const LETTER = '[\\p{L}\\p{M}\\p{N}]';
+  const ROMAN = '[IVX]+(?:\\.\\d+)?';
+  const END = `(?!${LETTER}|\\.\\d)`;
+  const DASH = '[-\u2010\u2011]'; // joins a word as well as a range, unlike the en and em dash
+  const locus = `${ROMAN}${END}(?!${DASH}(?!${ROMAN}${END})${LETTER})`;
+  const refRe = new RegExp(
+    `§§?(\\d{2})(?!\\d),\\s*(${locus})((?:(?:\\s*,\\s*(?:and\\s+)?|\\s+and\\s+|\\s*[–—\u2010\u2011-]\\s*)${locus})*)`, 'gu');
+
+  for (const [f, src] of sources) {
+    let rowMap = null; // table cells carry no map of their own
+    for (const t of md.parse(src, {})) {
+      if (t.type === 'tr_open') rowMap = t.map;
+      if (t.type !== 'inline') continue;
+      const { text, marks, exact } = visible(t);
+      const map = t.map || rowMap;
+      for (const m of text.matchAll(refRe)) {
+        let line = '?';
+        if (map) {
+          line = map[0] + 1 + marks.filter(b => b <= m.index).length;
+          if (!exact && map[1] - map[0] > 1) line = `${map[0] + 1}–${map[1]} (block)`;
+        }
+        const target = headingIndex.get(parseInt(m[1], 10));
+        for (const loc of (m[2] + m[3]).match(new RegExp(ROMAN, 'g'))) {
+          const [roman, sub] = loc.split('.');
+          const section = target && target.get(roman);
+          if (!target) fail(f, `cross-reference §${m[1]}, ${loc}: no installment ${m[1]} — line ${line}`);
+          else if (!section) fail(f, `cross-reference §${m[1]}, ${loc}: no "## ${roman}." heading in §${m[1]} — line ${line}`);
+          else if (sub && !section.has(parseInt(sub, 10))) fail(f, `cross-reference §${m[1]}, ${loc}: no "### ${sub}." heading under §${m[1]}, ${roman} — line ${line}`);
+        }
+      }
+    }
+  }
+}
+
 // The README is held to the canon denylist too.
 if (readme) scanCanon('README.md', readme);
 
 console.log(`\nabstract check: ${md ? 'markdown-it (precise)' : 'SKIPPED — markdown-it not resolvable (install it, or run beside the science-of-logic repo)'}`);
+console.log(`cross-reference check: ${md ? 'markdown-it (rendered headings and prose)' : 'SKIPPED — markdown-it not resolvable'}`);
 if (failures) {
   console.log(`FAIL — ${failures} issue(s) across ${files.length} file(s) in ${path.basename(dir)}/.`);
   process.exit(1);
 }
-console.log(`PASS — ${files.length} file(s) in ${path.basename(dir)}/ passed all mechanical gates.`);
+console.log(`PASS — ${files.length} file(s) in ${path.basename(dir)}/ passed all ${md ? '' : 'executed '}mechanical gates${md ? '' : ' (the abstract and cross-reference checks did NOT run)'}.`);

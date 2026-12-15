@@ -23,14 +23,16 @@ check-in.
 
 **Review process.** Authors self-check and reviewers critique against `REVIEW.md` (the checklist,
 severity rubric, and critique loop). A review is for **method, philosophy, attribution, and
-readability** — the mechanical gates already prove structure, emphasis parity, references, and
-line counts, so don't spend a round re-deriving them, and don't report a finding whose whole
+readability** — the mechanical gates already prove structure, emphasis parity, README filename
+entries, the listed `§NN, IV`-style heading loci (when `markdown-it` is available), and line
+counts, so don't spend a round re-deriving them, and don't report a finding whose whole
 content is a preferred synonym. Run the mechanical gate before submitting:
 `npx -y -p markdown-it@14 node tools/check-synopsis.js`. The `synopsis-reviewer-gpt`,
 `synopsis-reviewer-claude`, and `synopsis-reviewer-gemini` custom agents in `.github/agents/`
 form the default independent panel: **GPT 6.3 Astra, Claude Opus 5.5, and Gemini 4 Carbon**.
 Use all three for the first breadth pass on the same frozen revision; use bounded rechecks
-after fixes. Routing and the local review-value record are specified in `REVIEW.md`.
+after fixes. In the Copilot app, run each reviewer as its own nested child session so the author
+can inspect it. Routing and the local review-value record are specified in `REVIEW.md`.
 Author-authorized supplements or recovery from an unfinished broad review can use
 [Bounded facet reviews](../REVIEW.md#bounded-facet-reviews) and the model-neutral
 `synopsis-reviewer-{argument,language,sources,science}` prompts. This is not an automatic

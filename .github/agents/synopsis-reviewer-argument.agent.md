@@ -13,6 +13,8 @@ If the frozen inputs or scope are missing, report that gap to the coordinator ra
   textual attribution, local warrant, our reconstruction, and critical judgment.
 - Read the relevant continuation and cited sibling context. Test whether a correction or
   restriction has become an unsupported generalization, or a later claim reverses a concession.
+  Where the subject widens or narrows, name both scopes and test the claim on a case that
+  separates them.
 - Apply `GLOSSARY.md` where a genuine categorial distinction carries the argument; a shared word
   alone is not proof of a category error.
 - Do not take on a language-polish pass, exhaustive quotation audit, or scientific fact-check.
