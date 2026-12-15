@@ -51,10 +51,10 @@ glosses are **square**-bracketed.
 | *Scheinen* | shining-into | §06–§09, §17–§20, §23, §24, §27 |
 | *Entwicklung* | developing-out-of | §06, §08 |
 | *Anderssein* | otherness | §04 |
-| *an und für sich* | in and for itself | §04 |
-| *Allgemeines* | the universal | §09 |
-| *Besonderes* | the particular | §09 |
-| *Einzelnes* | the singular | §09, §26, §27 |
+| *an und für sich* | in and for itself | §04, §28 |
+| *Allgemeines* | the universal | §09, §26–§28 |
+| *Besonderes* | the particular | §09, §27, §28 |
+| *Einzelnes* | the singular | §09, §26–§28 |
 | *Erkennen* | cognition | §09, §34 |
 | *entlässt sich frei* | freely releases itself | §09, §35 |
 
@@ -72,13 +72,13 @@ a generic "becomes".
 | *Werden* | Becoming | §02, §03, §07, §10, §11 |
 | *Entstehen* | coming-to-be | §10 |
 | *Vergehen* | ceasing-to-be | §02, §10 |
-| *Dasein* | determinate being | §02, §07, §10, §23, §25 |
+| *Dasein* | determinate being | §02, §07, §10, §23, §25, §28 |
 | *Etwas* | Something | §11 |
 | *das Andere* | the Other | §11 |
 | *Ansichsein* | being-in-itself | §11, §12 |
 | *Sein-für-Anderes* | being-for-other | §11, §12 |
 | *an sich* / *an ihm* | in itself / present in it | §12 |
-| *Bestimmung* | determination | §11–§13, §23 |
+| *Bestimmung* | determination | §11–§13, §23, §28 |
 | *Beschaffenheit* | constitution | §11–§13, §23, §28 |
 | *Grenze* | limit | §11, §12, §13 |
 | *Schranke* | Restriction | §13 |
@@ -143,7 +143,7 @@ to a different argument; inside the quantum chapters, *Einheit* is the unit.
 | *Form* / *Materie* / *Inhalt* | form / matter / content | §22 |
 | *Bedingung* | condition | §22 |
 | *die Sache selbst* | the fact itself | §22, §23 |
-| *Existenz* | existence | §21, §22, §23, §25 |
+| *Existenz* | existence | §21, §22, §23, §25, §28 |
 | *Ding* | thing | §22, §23 |
 | *Eigenschaft* | property | §23 |
 | *Materien* | matters | §08, §23 |
@@ -205,9 +205,12 @@ turns on substance exercising *power* over its accidents without *Kraft*.
 | *Ohnmacht der Natur* | the impotence of nature | §27 |
 | *Seele* | soul | §27 |
 | *Urteil* | judgment | §27, §28 |
+| *Satz* | proposition (in distinction from judgment) | §28 |
 | *Ur-Teil* | original division | §09, §26, §27, §28 |
 | *Teilung* | division | §28 |
 | *Urteil des Daseins* | judgment of existence | §28 |
+| *Wahrheit* / *Richtigkeit* | truth / correctness (in their distinction) | §28, §29 |
+| *unendliches Urteil* | infinite judgment | §09, §28, §30 |
 | *Reflexionsurteil* | judgment of reflection | §28 |
 | *Urteil der Notwendigkeit* | judgment of necessity | §28 |
 | *Urteil des Begriffs* | judgment of the Concept | §28 |
@@ -265,8 +268,8 @@ for external noticing. §27's polemic concerns the **merely external** mark (*SL
 the English "judgment" carries none of it. The split is written **\*Ur-Teil\***,
 the noun — never the verbal *ur-teilen* — and a mechanical rule in
 `tools/canon-denylist.json` enforces it. Our prose says **original division**;
-Miller says "original division [Teilung]" and Wallace "original partition", and
-§28 quotes each in its own words. The corpus does **not** treat the etymology as
+Miller says "original division \[*Teilung*\]" and Wallace "original partition"
+(*SL* §1349; *Enc.* §166 Remark). The corpus does **not** treat the etymology as
 evidence. §28 reports the Russian editorial note's objection to the historical
 derivation, naming that note — not Kluge's entry or Schelling's passage — as the
 source actually inspected. The argument for judgment as original division does
@@ -278,6 +281,17 @@ The reflection-judgment names *singulär / partikulär / universell* are distinc
 from the Concept's moments *Einzelnes / Besonderes / Allgemeines*, although
 English uses the same three words. **Allness** is the collected totality of
 individuals, not the Concept's concrete universality.
+
+**Proposition** renders *Satz* where Hegel distinguishes it from judgment: the
+difference lies in how the terms are related, not in grammatical form (§28).
+**Truth** and **correctness** render *Wahrheit* and *Richtigkeit* in the distinction
+of *Enc.* §172: a qualitative judgment may be correct, depending on its content,
+without its form being adequate to truth. In **infinite judgment** the form of
+judgment breaks down at both extremes (§28). In the negatively infinite judgment
+the whole sphere of the predicate is negated of the subject; no positive connection
+remains. In the positively infinite judgment both formulas — *the singular is
+singular*, *the universal is universal* — express identity without difference. Kant's
+limitative infinite judgment is a different use of the name.
 
 Wallace renders *differenter Mechanismus* as **Mechanism with Affinity**.
 The phrase names the development of centrality within mechanism, not the
