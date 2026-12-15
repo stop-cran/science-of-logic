@@ -9,6 +9,11 @@ paraphrase. Section III proceeds installment by installment in `synopsis/NN-*.md
 focused close reading of one stretch of the *Logic*. The Russian translation lives in the
 sibling repository **nauka-logiki** and must mirror this one.
 
+## Branch policy
+
+The GitHub default branch for this repository and its sibling `nauka-logiki` is `main`.
+Keep the local primary branch tracking `origin/main`; do not recreate or push `master`.
+
 ## Workflow (do not skip or reorder)
 
 1. Write the English installment in `synopsis/`.

@@ -228,7 +228,7 @@ The full *Philosophy of Spirit*, the completed state arguments, animal cumulativ
 1. **Completed:** preserve the reviewed English baseline in a signed local commit.
 2. **Approved on 13 December:** apply the bounded essay revisions; reread the revised argument and dependent synopsis/glossary/index entries; review the additions and their interactions. Do not reopen unchanged r5 merely for stylistic preference.
 3. **Bilingual reconciliation:** translate after the English settles, then review the Russian independently. Findings may require further English changes, and English changes must propagate back to Russian. Recheck the affected passages and their integration in both languages.
-4. **Publication:** the author authorized signed commits and pushes after all reviews are reconciled, and clarified that the target is the existing `master` branch in each repository, not a rename to `main`.
+4. **Publication:** the author authorized signed commits and pushes after all reviews are reconciled. On 15 December the author superseded the earlier choice to keep `master`: both repositories' default branch becomes `main`, `master` is removed, and repository instructions name `main`.
 5. **Next new installment, subject to authorization:** write §35 from the complete primary argument, then follow the existing independent review and author check-in process.
 6. **After Hegel's conclusion:** begin the new research modules one at a time with author check-ins. Their results may revise the proposed order and scope. Keep historical evidence and systematic reconstruction mutually answerable.
 
