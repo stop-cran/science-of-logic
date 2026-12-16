@@ -11,9 +11,10 @@ Introducing a term, look for it here first. Introducing a new one, add a row.
 If the corpus already uses a word other than this table's, that is a defect:
 either the table or the corpus, but not both.
 
-The **§§** column lists the installments in which the term actually occurs — the German
-form or its rendering here — so every row is checkable against the corpus rather than taken on
-trust; `tools/check-synopsis.js` flags a listed installment containing neither.
+The **§§** column lists installments where the German form or its rendering has a
+substantive technical role, not every ordinary occurrence. It is a navigation aid, not
+an exhaustive concordance. `tools/check-synopsis.js` flags listed installments where
+it finds neither form; it does not check for omissions.
 
 ---
 
@@ -52,9 +53,9 @@ glosses are **square**-bracketed.
 | *Entwicklung* | developing-out-of | §06, §08 |
 | *Anderssein* | otherness | §04 |
 | *an und für sich* | in and for itself | §04, §28 |
-| *Allgemeines* | the universal | §09, §26–§28 |
-| *Besonderes* | the particular | §09, §27, §28 |
-| *Einzelnes* | the singular | §09, §26–§28 |
+| *Allgemeines* | the universal | §09, §26–§29 |
+| *Besonderes* | the particular | §09, §27–§29 |
+| *Einzelnes* | the singular | §09, §26–§29 |
 | *Erkennen* | cognition | §09, §34 |
 | *entlässt sich frei* | freely releases itself | §09, §35 |
 
