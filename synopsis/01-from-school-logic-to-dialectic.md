@@ -235,7 +235,7 @@ How does philosophy grow? Hegel credits the empirical sciences with preparing ma
 
 ## Coda: Beginning Without a Borrowed List
 
-We have found a reason to examine the forms of thought. Hume asked what experience can teach us about necessity. Kant argued that experience itself requires a causal rule. Hegel wants the very use of a category to bring out its limits and its connections with others. If he cannot take over a list, how can he begin?
+We have found a reason to examine the forms of thought. Hume asked what experience can teach us about necessity. Kant argued that even the experience of an event requires a causal rule. Hegel wants the very use of a category to bring out its limits and its connections with others. If he cannot take over a list, how can he begin?
 
 The route by which **we came to the question** is one thing. **The right to take up Hegel's standpoint** is another. Can thought take itself as its object without leaving the truth of things outside it? In the Introduction to the *Science of Logic* (§§50–52), Hegel assigns the justification of that standpoint to the *Phenomenology*. The standpoint adopted at the outset must in turn emerge as a result of the completed science (*Encyclopaedia* §17).
 
@@ -249,7 +249,7 @@ Scarcity explains why someone must wait. Does the Monday rule regularly shut out
 
 ## Sources and Editions
 
-- **Hegel, *Encyclopaedia of the Philosophical Sciences*.** Cited by section (§). For the Logic we use the Marxists Internet Archive (MIA) transcription. The archive gives 1873 as the first publication of William Wallace's translation and names *Hegel's Logic* (Clarendon Press, 1975) as its source. A **Remark** belongs to Hegel's printed text; an **Addition** is a report of his lectures compiled by his editors. For the third part we use Wallace's *Hegel's Philosophy of Mind* (Oxford, 1894; Project Gutenberg), including his caution about "Mind" in the introductory essay "Mind and Morals".
+- **Hegel, *Encyclopaedia of the Philosophical Sciences*.** Cited by section (§). For the Logic we use the Marxists Internet Archive (MIA) transcription. The archive gives 1873 as the first publication of William Wallace's translation and names *Hegel's Logic* (Clarendon Press, 1975) as its source. A **Remark** belongs to Hegel's printed text; an **Addition** is a report of his lectures compiled by his editors. For the third part we use Wallace's *Hegel's Philosophy of Mind* (Oxford, 1894; Project Gutenberg), including his caution about "Mind" in Essay I, subsection (ii), "Mind and Morals".
 - **Hegel, *Science of Logic*** (1812–1816; the first book revised in 1831). A. V. Miller's translation (1969); § numbers refer to paragraphs in the MIA transcription.
 - **Hegel, *Phenomenology of Spirit*** (1807). Wording and paragraph numbers (¶) from the MIA transcription titled *Phenomenology of Mind*. The pages consulted do not identify the translator of the passages quoted.
 - **Kant, *Critique of Pure Reason*.** J. M. D. Meiklejohn's translation (Project Gutenberg). A numbers refer to pages of the first edition (1781), checked in the German Wikisource transcription. Other passages are cited by title or section in Meiklejohn; we have not checked the page numbers of the second edition (1787). Kant calls the argument for the categories' origin in the understanding the *metaphysical deduction* and the argument for their right to apply to objects the *transcendental deduction* (Transcendental Deduction, §22 in this translation; for the latter term see also A85).
