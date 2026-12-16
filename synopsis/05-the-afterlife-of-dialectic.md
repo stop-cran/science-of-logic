@@ -120,13 +120,13 @@ The circle of this synopsis closes. Another circle — the actual study of the *
 
 ```
                           ┌────────────────────────────┐
-                          │ (01) Reconstructed          │
-                          │      itinerary —           │
-                          │ before explicit logic →     │
-                          │      metaphysics →          │
-                          │      empiricism →           │
-                          │      criticism →            │
-                          │      dialectic              │
+                          │ (01) Our five standpoints  │
+                          │   - Sense-certainty        │
+                          │     and representation     │
+                          │   - Old metaphysics        │
+                          │   - Empiricism             │
+                          │   - Critical philosophy    │
+                          │   - Hegel's proposal       │
                           └────────────┬───────────────┘
                                        │
                                        ▼
