@@ -42,11 +42,12 @@ glosses are **square**-bracketed.
 
 | German | Our prose | §§ |
 |---|---|---|
-| *Verstand* | understanding | §02, §03 |
+| *Verstand* | understanding | §01, §02, §03 |
 | *Vernunft* | reason | §02, §03 |
 | *das Verständige* | the understanding-side | §03, §06 |
 | *das Dialektische* | the dialectical, or negatively-rational, side | §03 |
-| *das Spekulative* | the speculative, or positively-rational, side | §03 |
+| *das Spekulative* | the speculative, or positively-rational, side | §01, §03 |
+| *bestimmte Negation* | determinate negation | §01, §02, §27–§29 |
 | *Aufhebung* / *aufgehoben* | sublation / sublated | §02, §10, §19 |
 | *Übergehen* | passing-over | §06, §07, §09, §14, §17–§20, §27 |
 | *Scheinen* | shining-into | §06–§09, §17–§20, §23, §24, §27 |
@@ -58,11 +59,26 @@ glosses are **square**-bracketed.
 | *Einzelnes* | the singular | §09, §26–§29 |
 | *Erkennen* | cognition | §09, §34 |
 | *entlässt sich frei* | freely releases itself | §09, §35 |
+| *Gedankenbestimmung* | thought-determination | §01, §03, §06, §10, §35 |
+| *Geist* | Spirit | §01, §04, §35 |
+| *Vorstellung* | representation | §01, §04, §27, §35 |
+| *sinnliche Gewissheit* | sense-certainty | §01 |
+
+We use **determinate negation**, as in the *Phenomenology* (Introduction, ¶79),
+to keep the link with the determinate content of what is negated. Miller's
+"specific negation" (*Science of Logic*, Introduction, §62) names the same
+movement: the result retains the content from which it arose.
 
 The three transition-forms — *Übergehen*, *Scheinen*, *Entwicklung* — are the
 spine of the method and are kept verbally distinct throughout: being *passes
 over*, essence *shines into*, the Concept *develops out of*. Never swap them for
 a generic "becomes".
+
+Wallace (the *Encyclopaedia* Logic and Philosophy of Mind) and the older
+*Phenomenology* translation write "Mind" for *Geist*; Wallace himself warns that a
+philosophy of mind may suggest to an English reader "something much narrower than
+it actually contains". Wallace also writes "conception" for *Vorstellung*. Quotations keep
+their words; §01 names both divergences.
 
 ---
 
@@ -148,7 +164,7 @@ to a different argument; inside the quantum chapters, *Einheit* is the unit.
 | *Ding* | thing | §22, §23 |
 | *Eigenschaft* | property | §23 |
 | *Materien* | matters | §08, §23 |
-| *Ding-an-sich* | thing-in-itself | §23 |
+| *Ding-an-sich* | thing-in-itself | §01, §23 |
 | *Erscheinung* | appearance | §08, §19–§24 |
 | *Gesetz der Erscheinung* | law of appearance | §24 |
 | *Reich der Gesetze* | realm of laws | §24 |
@@ -172,6 +188,9 @@ to a different argument; inside the quantum chapters, *Einheit* is the unit.
 | *Unruhe* | unrest | §21, §22, §24, §25 |
 | *grundlos* | groundless | §22, §23, §25 |
 
+Distinguish Kant's use of the **thing-in-itself** to mark a limit of knowledge
+(§01) from Hegel's development of it as a determination of the thing (§23).
+
 ---
 
 ## The Absolute Relation (§26)
@@ -183,7 +202,7 @@ to a different argument; inside the quantum chapters, *Einheit* is the unit.
 | *Aktuosität* | actuosity | §26 |
 | *absolute Macht* | absolute power | §26, §27 |
 | *Gewalt* | violence | §26, §27, §30 |
-| *Kausalität* | causality | §24, §25, §26 |
+| *Kausalität* | causality | §01, §24, §25, §26 |
 | *erlischt* | is extinguished | §26 |
 | *Wechselwirkung* | reciprocity | §03, §08, §24–§26 |
 
@@ -234,7 +253,7 @@ turns on substance exercising *power* over its accidents without *Kraft*.
 | *Entschluss* | resolve | §32 |
 | *Mittel* | means | §32 |
 | *List der Vernunft* | cunning of reason | §32 |
-| *Idee* | Idea | §32, §33 |
+| *Idee* | Idea | §01, §32, §33 |
 | *Leben* | Life | §33 |
 | *Organismus* | organism | §33 |
 | *Sensibilität* | sensibility | §33 |

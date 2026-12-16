@@ -10,7 +10,7 @@ for local bindings and attribution rules; retrieval alone does not verify a quot
 
 ## Section I — The Method and Its Place
 
-1. **[From School-Logic to Dialectic](synopsis/01-from-school-logic-to-dialectic.md)** — Hegel's challenge to traditional logic's content and method; a historical-logical reconstruction from consciousness before explicit logic through old metaphysics, empiricism, and critical philosophy toward the speculative standpoint.
+1. **[Why Question the Ways We Think?](synopsis/01-from-school-logic-to-dialectic.md)** — Freedom in a shared workshop; a first map of Hegel's system; sense-certainty and the limits of bare presence; what a valid inference leaves unexplained; Hume and Kant on causal necessity; Hegel's proposal to test the forms of thought in use.
 
 2. **[With What Must Science Begin?](synopsis/02-with-what-must-science-begin.md)** — The immanent opening of the *Logic* (Being, Nothing, Becoming, Dasein) as the introductory paradigm of the dialectical step; *Aufhebung*; consequences for scientific method.
 
