@@ -32,9 +32,9 @@ move is *not* to harmonise: our prose keeps our word, the quotation keeps his.
 | *die Sache selbst* | **the fact itself** | **the fact itself** | agrees — "the totality of the determinations of the fact — the fact itself" |
 
 Two consequences, already binding in `.github/copilot-instructions.md`:
-`Concept` must never appear **inside** quotation marks, and a **parenthesised**
-gloss inside quotation marks is always ours and always wrong — Miller's own
-glosses are **square**-bracketed.
+`Concept` must never appear **inside** quotation marks, and a gloss of **our own**
+never goes inside them in parentheses: it belongs outside. Miller's own glosses
+are **square**-bracketed, and parentheses in the quoted text itself stay.
 
 ---
 
@@ -49,6 +49,8 @@ glosses are **square**-bracketed.
 | *das Spekulative* | the speculative, or positively-rational, side | §01, §03 |
 | *bestimmte Negation* | determinate negation | §01, §02, §27–§29 |
 | *Aufhebung* / *aufgehoben* | sublation / sublated | §02, §10, §19 |
+| *Moment* | moment | §02, §03, §10, §11 |
+| *Unmittelbarkeit* / *Vermittlung* | immediacy / mediation | §02, §04, §09, §10, §11 |
 | *Übergehen* | passing-over | §06, §07, §09, §14, §17–§20, §27 |
 | *Scheinen* | shining-into | §06–§09, §17–§20, §23, §24, §27 |
 | *Entwicklung* | developing-out-of | §06, §08 |
@@ -59,7 +61,7 @@ glosses are **square**-bracketed.
 | *Einzelnes* | the singular | §09, §26–§29 |
 | *Erkennen* | cognition | §09, §34 |
 | *entlässt sich frei* | freely releases itself | §09, §35 |
-| *Gedankenbestimmung* | thought-determination | §01, §03, §06, §10, §35 |
+| *Gedankenbestimmung* | thought-determination | §01, §02, §03, §06, §10, §35 |
 | *Geist* | Spirit | §01, §04, §35 |
 | *Vorstellung* | representation | §01, §04, §27, §35 |
 | *sinnliche Gewissheit* | sense-certainty | §01 |
@@ -68,6 +70,13 @@ We use **determinate negation**, as in the *Phenomenology* (Introduction, ¶79),
 to keep the link with the determinate content of what is negated. Miller's
 "specific negation" (*Science of Logic*, Introduction, §62) names the same
 movement: the result retains the content from which it arose.
+
+A **moment** is an aspect that is what it is only within a unity, not a stretch of
+time (§02, IV.2). **Immediacy** and **mediation** have more than one local sense. Of
+the standing of a start (§02, I.1), a thought is immediate if it stands without support
+from another determination, mediated if its standing depends on one. In Becoming, the
+immediate is the moment a direction starts from (§02, IV.2; *SL* §178). A result's
+mediated immediacy, with its mediation lying behind it, is treated at §02, V.3 and §10.
 
 The three transition-forms — *Übergehen*, *Scheinen*, *Entwicklung* — are the
 spine of the method and are kept verbally distinct throughout: being *passes
@@ -86,8 +95,11 @@ their words; §01 names both divergences.
 
 | German | Our prose | §§ |
 |---|---|---|
+| *Sein* | Being | §02, §07, §10, §11 |
+| *Nichts* | Nothing | §02, §10, §11 |
+| *Nichtsein* | non-being | §02, §10, §11 |
 | *Werden* | Becoming | §02, §03, §07, §10, §11 |
-| *Entstehen* | coming-to-be | §10 |
+| *Entstehen* | coming-to-be | §02, §10 |
 | *Vergehen* | ceasing-to-be | §02, §10 |
 | *Dasein* | determinate being | §02, §07, §10, §23, §25, §28 |
 | *Etwas* | Something | §11 |
@@ -370,6 +382,16 @@ capacities as already proved.
   §10–§13; **existence** is the *mediated* immediacy that has come out of ground
   in §22–§23. They are not synonyms, and the difference is the whole point of the
   Doctrine of Essence's second third.
+
+- ***Grund* of a beginning vs *Grund* as a category.** In §02, I.1 *ground* is the
+  ordinary question of what makes a start authoritative, and *SL* §107 calls it the
+  ground, the reason, why the beginning is made with pure being. §02, VII.3's retreat
+  into the ground and its absolute ground (*SL* §§102, 105) anticipate the later
+  category without developing it: Hegel says the logic itself will treat the retreat in
+  more detail (*SL* §102; cf. §163 on ground from essence onwards). The category
+  **ground** is developed in §21–§22; §35, VI treats the return through the whole that
+  grounds the beginning. §02 is not listed in the *Grund* row because it uses the word
+  for a beginning's authority and its anticipation, not as a determination of essence.
 
 - ***die Sache selbst* vs *Ding*.** **The fact itself** is the self-grounding
   totality of ground plus all its conditions (§22); **the thing** is the category

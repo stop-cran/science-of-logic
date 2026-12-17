@@ -12,7 +12,7 @@ for local bindings and attribution rules; retrieval alone does not verify a quot
 
 1. **[Why Question the Ways We Think?](synopsis/01-from-school-logic-to-dialectic.md)** — Freedom in a shared workshop; a first map of Hegel's system; sense-certainty and the limits of bare presence; what a valid inference leaves unexplained; Hume and Kant on causal necessity; Hegel's proposal to test the forms of thought in use.
 
-2. **[With What Must Science Begin?](synopsis/02-with-what-must-science-begin.md)** — The immanent opening of the *Logic* (Being, Nothing, Becoming, Dasein) as the introductory paradigm of the dialectical step; *Aufhebung*; consequences for scientific method.
+2. **[Can Thinking Make a Beginning Without Borrowing One?](synopsis/02-with-what-must-science-begin.md)** — How a science of thinking could begin without borrowing a first thought or its way of arguing; Being, Nothing and Becoming, held to what they claim and tested against two objections; the move to determinate being (*Dasein*) and what it keeps; the beginning as both starting point and result.
 
 3. **[Understanding and Reason](synopsis/03-understanding-and-reason.md)** — The three sides of the logical (*Verstand*, *Dialektik*, *Spekulation*); dialectical reconstruction of induction, hypothesis, experiment, and mathematical formalism; the history of physics read as a dialectical sequence, and the limits of that reading.
 
@@ -32,7 +32,7 @@ for local bindings and attribution rules; retrieval alone does not verify a quot
 
 ## Section III — The Close Reading
 
-Section II gave the bird's-eye picture of the *Logic*'s circle. Section III re-traverses the same circle at the resolution of the individual moves, unfolding the categories Section II compressed and exhibiting the immanent necessity of each step. The aim is not encyclopedic completeness but the experience of the method at full depth: every "must" earned, every transition watched, every common misunderstanding anticipated where it tends to arise.
+Section II gave the bird's-eye picture of the *Logic*'s circle. Section III re-traverses the same circle at the resolution of the individual moves, unfolding the categories Section II compressed and testing the immanent necessity Hegel claims for each step, including where a step is adopted rather than shown. The aim is not encyclopedic completeness but the experience of the method at full depth: every "must" earned, every transition watched, every common misunderstanding anticipated where it tends to arise.
 
 10. **[From Pure Being to Determinate Being](synopsis/10-from-pure-being-to-determinate-being.md)** — A close reading of the opening of the *Logic*: why pure Being is the right beginning (and what the standpoint costs); the unity and distinction of Being and Nothing, with objections considered inline; Becoming and its two moments (coming-to-be, ceasing-to-be); the *vanishing of the vanishing* and the emergence of *Dasein*; why the abstract *Dasein* genuinely **is** — why it carries internalized negation and plays on its own field rather than collapsing into pure Being all over again.
 

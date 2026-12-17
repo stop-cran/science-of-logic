@@ -48,4 +48,4 @@ This note grew out of a conversation between a reader of Hegel and Copilot. Its 
 
 ---
 
-*See also: the [main README](../README.md) for the full sequence; [synopsis 02 (With What Must Science Begin?)](../synopsis/02-with-what-must-science-begin.md) for the beginning's double characterization as immediate and as result; and [synopsis 20 (Essence as Reflection)](../synopsis/20-essence-as-reflection-illusory-being-and-the-three-reflections.md) for positing, external, and determining reflection in their proper home.*
+*See also: the [main README](../README.md) for the full sequence; [synopsis 02 (Can Thinking Make a Beginning Without Borrowing One?)](../synopsis/02-with-what-must-science-begin.md) for the beginning's double characterization as immediate and as result; and [synopsis 20 (Essence as Reflection)](../synopsis/20-essence-as-reflection-illusory-being-and-the-three-reflections.md) for positing, external, and determining reflection in their proper home.*

@@ -106,7 +106,7 @@ These are tasks for a continuing investigation, not concessions that make every 
 
 ## VIII. The Circle Closes
 
-In §01, I.5, we met Hegel's charge against school logic: a science that teaches necessary connection leaves the connection of its own forms unexplained. We then took up old metaphysics, empiricism and critical philosophy in an order we chose to bring one question into focus: what entitles us to say that one event had to follow another? We have examined the immanent structure of the dialectical step, the place of Understanding and Reason in the conduct of any inquiry, the architectonic of the system, and the long afterlife of dialectic in the sciences after Hegel.
+In §01, I.5, we met Hegel's charge against school logic: a science that teaches necessary connection leaves the connection of its own forms unexplained. We then took up old metaphysics, empiricism and critical philosophy in an order we chose to bring one question into focus: what entitles us to say that one event had to follow another? We have examined an opening example of the dialectical step (§02), the place of Understanding and Reason in the conduct of any inquiry, the architectonic of the system, and the long afterlife of dialectic in the sciences after Hegel.
 
 What we have *not* done — what cannot be done in any synopsis — is the actual labor of speculative thought itself: the patient working-through of the categories in their own self-development, the willingness to follow the matter wherever its own logic carries us, the discipline of treating each fixed determination both as itself and as a moment of the more concrete whole. That labor is not the synopsis of a method; it is the method, in act.
 
@@ -131,10 +131,10 @@ The circle of this synopsis closes. Another circle — the actual study of the *
                                        │
                                        ▼
                           ┌────────────────────────────┐
-                          │ (02) The dialectical        │
-                          │      step itself —          │
-                          │      Being / Nothing /      │
-                          │      Becoming as paradigm   │
+                          │ (02) The dialectical step  │
+                          │      as an example under   │
+                          │      examination — Being,  │
+                          │      Nothing, Becoming     │
                           └────────────┬───────────────┘
                                        │
                                        ▼
